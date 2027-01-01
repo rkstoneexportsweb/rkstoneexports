@@ -277,15 +277,13 @@ dialog.project-viewer .close {
   white-space: normal;
 }
 .quick-filters {
-  position: relative;
   pointer-events: none;
-  transition: opacity 200ms var(--glass-ease), transform 280ms var(--glass-ease), visibility 0s;
+  transition: opacity 200ms var(--glass-ease), visibility 0s;
 }
 .quick-filters[inert] {
   opacity: 0;
-  transform: translateY(-8px);
   visibility: hidden;
-  transition-delay: 0s, 0s, 200ms;
+  transition-delay: 0s, 200ms;
 }
 .quick-filters > button, .filter-options {
   pointer-events: auto;
@@ -303,6 +301,7 @@ dialog.project-viewer .close {
 .quick-filters > button svg { width: 16px; color: var(--gold-text); }
 .quick-filters > button[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
 .filter-options {
+  /* Anchor below the full heading so the description stays visible. */
   position: absolute;
   right: 0;
   top: 100%;
@@ -312,7 +311,7 @@ dialog.project-viewer .close {
   padding: 16px;
   overflow: auto;
   overscroll-behavior: contain;
-  max-height: calc(100dvh - var(--header) - var(--dock-height, 0px) - 80px - env(safe-area-inset-top));
+  max-height: calc(100dvh - var(--header) - var(--section-height) - var(--dock-height, 0px) - 16px - env(safe-area-inset-top));
   transform-origin: top right;
   transition: opacity 280ms var(--glass-ease), transform 280ms var(--glass-ease), visibility 0s;
 }
@@ -340,6 +339,6 @@ dialog.project-viewer .close {
 }
 @media (max-height: 480px) {
   .section-heading:has(.quick-filters [aria-expanded="true"]) { z-index: 30; }
-  .filter-options { max-height: calc(100dvh - var(--header) - 72px - env(safe-area-inset-top)); }
+  .filter-options { max-height: calc(100dvh - var(--header) - var(--section-height) - 8px - env(safe-area-inset-top)); }
   .filter-options .row { position: static; }
 }

@@ -50,6 +50,14 @@ const links = [
   ["home", "Home"], ["collection", "Stones"], ["gallery", "Gallery"], ["finishes", "Finishes"],
   ["planner", "Estimate"], ["contact", "Contact"],
 ] as const;
+const descriptions: Record<Exclude<View, "home">, string> = {
+  collection: "Browse limestone by colour and finish.",
+  gallery: "See limestone indoors and out.",
+  finishes: "Compare each finish’s texture and sheen.",
+  planner: "Calculate how many pieces you need.",
+  quote: "Request pricing and delivery details.",
+  contact: "Call, message us or plan a visit.",
+};
 const storage = "rk-items-v1";
 
 function Brand() {
@@ -62,7 +70,7 @@ function Brand() {
 }
 
 function SectionHeading({ view, pieces, title, compactGrid, switchGrid }: {
-  view: View;
+  view: Exclude<View, "home">;
   pieces: number;
   title: string;
   compactGrid: boolean;
@@ -84,7 +92,8 @@ function SectionHeading({ view, pieces, title, compactGrid, switchGrid }: {
   return (
     <div ref={bar} className="section-heading">
       <div className="section-line">
-        <h1>{title}</h1>
+        <h1 aria-describedby="section-description">{title}</h1>
+        <p id="section-description">{descriptions[view]}</p>
         <div className="section-tools">
           {view === "planner" && (
             <div className="piece-summary" aria-hidden="true">
