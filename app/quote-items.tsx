@@ -201,9 +201,9 @@ export function QuoteItems({ items, update }: ListProps) {
                 />
               </label>
               <label>
-                Quantity or area
+                Quantity and area (sq.ft)
                 <input
-                  placeholder="e.g. 40 m²"
+                  placeholder="e.g. 40 sqft"
                   value={item.quantity}
                   onChange={(e) => edit(i, { quantity: e.target.value })}
                 />

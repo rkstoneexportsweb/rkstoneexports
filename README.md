@@ -2,14 +2,14 @@
 
 A mobile-first natural stone catalogue for buyers in India and abroad. A buyer can compare limestone finishes, estimate quantities and prepare a WhatsApp enquiry with several items. Staff can update the catalogue, manage access and see which products attract enquiries.
 
-**Status** — The public catalogue is a static Next.js export. The current single-page experience uses five mobile tabs, URL filters and full-screen stone pages. The route table, CMS, admin roles, analytics and publishing workflows below describe the roadmap. There is no checkout or payment flow.
+**Status** - The public catalogue is a static Next.js export. The current single-page experience uses six mobile tabs, URL filters and full-screen stone pages. The route table, CMS, admin roles, analytics and publishing workflows below describe the roadmap. There is no checkout or payment flow.
 
 ### Static preview notes
 
 - Open RK-Stone-Mobile.html for the phone preview or RK-Stone-Preview.html for the responsive version. The map requires internet access.
 - The factory gallery uses four labelled illustrative images. Only the owner or an authorized CMS editor can publish replacements in the future. Public uploads are disabled.
 - Stones shows one card per colour. Swipe or use the arrow keys on a photo to browse its available finishes. Selecting a finish shows only matching colours and keeps each photo on that finish. The floating Filters button appears after scrolling past the filters in multi-result lists. The full-screen viewer opens on the displayed finish and offers the full sample and two detail crops.
-- Gallery occupies the middle mobile tab. The large or compact layout preference is stored on the device. Open Quote from the header cart. The desktop header also links to Gallery.
+- The mobile tabs are Home, Stones, Gallery, Finishes, Estimate and Quote. The Quote tab opens the enquiry form directly. The header cart still shows the quote list. Gallery remembers the large or compact layout on the device.
 
 ### Project and finish samples
 

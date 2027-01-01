@@ -5,7 +5,7 @@ import { Services } from "./workshop";
 import { ArrowRight } from "lucide-react";
 import { Count, reduced } from "./motion";
 import { Thumbnail as Image } from "./skeletons";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
   House,
   LayoutGrid,
@@ -34,28 +34,26 @@ const tabs = [
   ["gallery", "Gallery", Images],
   ["finishes", "Finishes", Layers3],
   ["planner", "Estimate", Calculator],
+  ["quote", "Quote", ClipboardList],
 ] as const;
-export type View = (typeof tabs)[number][0] | "contact" | "quote";
+export type View = (typeof tabs)[number][0] | "contact";
 export type Receipt = {
   item: QuoteItem;
   action: "Added" | "Updated" | "In quote";
 };
 export function currentView(): View {
-  if (location.hash === "#quote") return "quote";
   if (location.hash === "#contact") return "contact";
   return tabs.find(([id]) => location.hash === "#" + id)?.[0] ?? "home";
 }
 type Navigate = (v: View) => void;
 export function Dock({ view, go }: { view: View; go: Navigate }) {
+  const activeIndex = tabs.findIndex(([id]) => id === view);
   return (
-    <nav className="dock" aria-label="Main">
+    <nav className="dock" aria-label="Main" style={{ "--dock-tabs": tabs.length } as CSSProperties}>
       <span
         aria-hidden="true"
-        hidden={view === "quote" || view === "contact"}
-        style={{
-          transform:
-            "translateX(" + tabs.findIndex(([id]) => id === view) * 100 + "%)",
-        }}
+        hidden={activeIndex < 0}
+        style={{ transform: `translateX(${activeIndex * 100}%)` }}
       />
       {tabs.map(([id, label, Icon]) => (
         <button

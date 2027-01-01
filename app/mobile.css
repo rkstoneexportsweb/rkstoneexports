@@ -241,7 +241,7 @@ nav.dock {
   }
   nav.dock {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(var(--dock-tabs), minmax(0, 1fr));
     gap: 0;
     position: fixed;
     bottom: calc(12px + env(safe-area-inset-bottom));
@@ -258,7 +258,7 @@ nav.dock {
     left: 8px;
     top: 8px;
     bottom: 8px;
-    width: calc((100% - 16px) / 5);
+    width: calc((100% - 16px) / var(--dock-tabs));
     background: var(--control-active);
     border-radius: 28px;
     transition: transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1);
@@ -268,7 +268,7 @@ nav.dock {
     gap: 4px;
     min-height: 52px;
     position: relative;
-    font: 600 11px/16px var(--sans);
+    font: 600 clamp(10px, 2.8vw, 11px)/16px var(--sans);
     color: #d3cfc6;
     border-radius: 28px;
     min-width: 0;
@@ -463,9 +463,6 @@ nav.dock {
   }
   .samples span {
     font-size: 8px;
-  }
-  .dock button {
-    font-size: 10px;
   }
   .spec-grid > div {
     padding: 12px;
