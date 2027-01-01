@@ -436,15 +436,6 @@ dialog .close {
 .sample-frame img {
   transition: opacity 0.32s ease-out;
 }
-.sample-frame {
-  background: linear-gradient(
-    110deg,
-    var(--muted) 20%,
-    var(--card) 40%,
-    var(--muted) 60%
-  );
-  background-size: 220% 100%;
-}
 .map-box {
   height: clamp(300px, 46svh, 460px);
   position: relative;
@@ -693,15 +684,6 @@ input[aria-invalid="true"] {
 .sample-frame img.ready {
   opacity: 1;
 }
-.sample-frame:not(:has(.ready)) {
-  animation: loading-sheen 1.35s linear infinite;
-}
-@keyframes loading-sheen {
-  to {
-    background-position: -220% 0;
-  }
-}
-
 .immersive .slide-indicator {
   background: none;
   text-shadow: 0 1px 5px #000;

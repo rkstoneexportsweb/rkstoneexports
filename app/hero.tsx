@@ -73,6 +73,7 @@ export function StoneStack() {
                 <polygon points={outline} />
               </clipPath>
               <g clipPath={`url(#${key})`}>
+                <polygon points={outline} fill="var(--surface-2)" stroke="var(--border)" strokeWidth="3" />
                 {cut ? (
                   <>
                     {/* The original face stays at its native scale. */}

@@ -1,38 +1,53 @@
 "use client";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { useEffect } from "react";
 import { setScroller } from "./scroll";
-import Lenis from "lenis";
+import { registerCache } from "./register-cache";
 
-gsap.registerPlugin(useGSAP);
 export default function Effects() {
-  useGSAP(() => {
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") void registerCache();
     const header = document.querySelector("header");
+    const wide = matchMedia("(min-width: 768px)");
     function resizeHeader() {
       if (!header) return;
       if (scrollY > 80) header.classList.add("compact");
       else if (scrollY < 32) header.classList.remove("compact");
     }
-    resizeHeader();
-    window.addEventListener("scroll", resizeHeader, { passive: true });
-    const media = gsap.matchMedia();
-    media.add(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const scroll = new Lenis({ lerp: 0.1 });
+    function syncHeader() {
+      window.removeEventListener("scroll", resizeHeader);
+      if (wide.matches) {
+        resizeHeader();
+        window.addEventListener("scroll", resizeHeader, { passive: true });
+      } else header?.classList.remove("compact");
+    }
+    syncHeader();
+    wide.addEventListener("change", syncHeader);
+    const smooth = matchMedia("(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let destroy: (() => void) | undefined;
+    let disposed = false;
+    async function syncScroll() {
+      destroy?.();
+      destroy = undefined;
+      if (!smooth.matches || document.documentElement.hasAttribute("data-lite")) return;
+      try {
+        const { default: Lenis } = await import("lenis");
+        if (disposed || !smooth.matches || destroy) return;
+        const scroll = new Lenis({ lerp: .1, autoRaf: true });
         setScroller(scroll);
-        const tick = (time: number) => scroll.raf(time * 1000);
-        gsap.ticker.add(tick);
-        return () => {
-          gsap.ticker.remove(tick);
+        destroy = () => {
           setScroller(null);
           scroll.destroy();
         };
-      },
-    );
+      } catch { /* Native scrolling remains available. */ }
+    }
+    void syncScroll();
+    smooth.addEventListener("change", syncScroll);
     return () => {
+      disposed = true;
+      smooth.removeEventListener("change", syncScroll);
+      destroy?.();
       window.removeEventListener("scroll", resizeHeader);
-      media.revert();
+      wide.removeEventListener("change", syncHeader);
     };
   }, []);
   return null;

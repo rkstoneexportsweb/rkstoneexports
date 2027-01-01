@@ -6,7 +6,7 @@ export const company = {
   owner: "Chandra Mohan Kalva",
   gst: "36ANTPK9528M3ZY",
 };
-export const finishes = {
+const standard = {
   Natural:
     "The original split surface, with the texture of the stone left intact.",
   Leather: "A softly textured surface with a subtle matte finish.",
@@ -14,8 +14,24 @@ export const finishes = {
   Polished: "A glossy surface that reflects light and brings out the colour.",
   Tumbled: "Softened edges and a weathered surface.",
 };
+const specialDescriptions = {
+  Lapothra: "A brushed surface with a soft sheen and fine changes in texture.",
+  "Shot Blasted": "A finely pitted surface with an even, matte appearance.",
+  "Tumbled + Leather": "Softened edges with a gently textured face.",
+  "Shot Blasted + Leather": "A blasted surface softened by brushing.",
+  "Satin + Shot Blasted + Re-Leather": "A satin base, lightly blasted and brushed again.",
+  "Tumbled + Leather + Shot Blasted + Re-Leather": "Rounded edges and a layered, brushed texture.",
+};
+export const finishes = { ...standard, ...specialDescriptions };
+export const standardNames = Object.keys(standard) as (keyof typeof standard)[];
+export const specials = Object.keys(specialDescriptions) as (keyof typeof specialDescriptions)[];
 export type Finish = keyof typeof finishes;
 export const finishNames = Object.keys(finishes) as Finish[];
+export function isIllustration(finish: Finish) {
+  return finish === "Tumbled" || finish in specialDescriptions;
+}
+
+// Provisional special finishes. This is the single availability list for each colour.
 const common: Finish[] = ["Natural", "Leather", "Satin"];
 export const stones: {
   colour: string;
@@ -24,37 +40,30 @@ export const stones: {
 }[] = [
   {
     colour: "Grey",
-    available: [...common, "Polished", "Tumbled"],
+    available: [...common, "Polished", "Tumbled", "Lapothra", "Shot Blasted + Leather",
+      "Tumbled + Leather + Shot Blasted + Re-Leather"],
     description: "Cool grey with subtle variations in tone.",
   },
   {
     colour: "Yellow",
-    available: [...common, "Tumbled"],
+    available: [...common, "Tumbled", "Tumbled + Leather"],
     description: "Warm ochre and soft golden tones.",
   },
   {
     colour: "Black",
-    available: [...common],
+    available: [...common, "Shot Blasted"],
     description: "Deep charcoal with a bold, dark surface.",
   },
   {
     colour: "Green",
-    available: [...common, "Polished"],
+    available: [...common, "Polished", "Lapothra"],
     description: "Pale green with soft, earthy undertones.",
   },
   {
     colour: "Chocolate",
-    available: [...common],
+    available: [...common, "Satin + Shot Blasted + Re-Leather"],
     description: "Rich brown with hints of red.",
   },
-];
-export const specials = [
-  "Lapothra",
-  "Shot Blasted",
-  "Tumbled + Leather",
-  "Shot Blasted + Leather",
-  "Satin + Shot Blasted + Re-Leather",
-  "Tumbled + Leather + Shot Blasted + Re-Leather",
 ];
 export const sizes = [
   { name: "610 × 610 mm (2′ × 2′)", area: 4 },
@@ -64,7 +73,7 @@ export const sizes = [
 ];
 export function photo(colour: string, finish: Finish) {
   return (
-    "/stone/" + finish.toLowerCase() + "-" + colour.toLowerCase() + ".webp"
+    "/stone/" + finish.toLowerCase().replace(/[^a-z]+/g, "-") + "-" + colour.toLowerCase() + ".webp"
   );
 }
 export function estimate(

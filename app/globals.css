@@ -16,9 +16,9 @@
   --secondary-foreground: #24231f;
   --accent: #f0ede5; /* shadcn hover surface, NOT gold */
   --accent-foreground: #24231f;
-  --primary: #c69a50; /* gold FILL only */
-  --primary-hover: #b88a42;
-  --primary-foreground: #24231f;
+  --primary: #f2c374;
+  --primary-hover: #e6b461;
+  --primary-foreground: #1d1c19;
   --gold-text: #7a5626; /* gold text, links, icons */
   --border: #e5e0d5; /* decorative */
   --input: #8a8478; /* form control outlines */
@@ -42,13 +42,10 @@
   --secondary-foreground: #f4f0e8;
   --accent: #1d1c19;
   --accent-foreground: #f4f0e8;
-  --primary: #d6ad60;
-  --primary-hover: #e5c47e;
-  --primary-foreground: #0b0b0a;
-  --gold-text: #d6ad60;
+  --gold-text: var(--primary);
   --border: #302d27;
   --input: #746f65;
-  --ring: #d6ad60;
+  --ring: var(--primary);
   --destructive: #e5786a;
   --success: #8dbb93;
 }
@@ -98,7 +95,7 @@
   --gap: 16px;
   --pad: 24px;
   --space: 64px;
-  --header: 72px;
+  --header: 80px;
   color-scheme: light;
 }
 .dark {
@@ -319,7 +316,7 @@ header .wrap {
 }
 .lion {
   flex: none;
-  width: 44px;
+  width: 60px;
   height: auto;
 }
 nav {
@@ -688,7 +685,7 @@ dialog::backdrop {
   :root {
     --gutter: 32px;
     --gap: 24px;
-    --header: 88px;
+    --header: 96px;
     --pad: 32px;
   }
   .hero-grid {

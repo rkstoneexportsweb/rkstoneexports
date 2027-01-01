@@ -145,9 +145,17 @@ export function animateCard(
     }
   }
 
-  animations[0].onfinish = () => {
+  // Release the detail view even if a suspended compositor misses the finish event.
+  const fallback = window.setTimeout(complete, duration + 160);
+  function complete() {
+    clearTimeout(fallback);
+    animations[0].onfinish = null;
     if (leaving) done();
     else clean(false);
+  }
+  animations[0].onfinish = complete;
+  return () => {
+    clearTimeout(fallback);
+    clean(surface.isConnected);
   };
-  return () => clean(surface.isConnected);
 }

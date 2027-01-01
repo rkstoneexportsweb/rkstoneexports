@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/export-assets.mjs",
     "start": "python -m http.server 3000 --bind 127.0.0.1 --directory out",
     "typecheck": "tsc --noEmit"
   },
@@ -24,6 +24,7 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "^19",
+    "sharp": "0.35.6",
     "typescript": "5.9.3"
   }
 }

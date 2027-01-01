@@ -243,20 +243,6 @@
   .contact-page .visit h3 ~ a {
     display: none;
   }
-  .site-footer .block {
-    padding-block: 48px 32px;
-  }
-  .site-footer .contacts {
-    margin-block: 0 28px;
-    padding-block: 12px;
-    border-top: 0;
-  }
-  .site-footer .brand {
-    font-size: 24px;
-  }
-  main[data-view="contact"] + .site-footer .contacts {
-    display: none;
-  }
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   header .brand {
@@ -286,34 +272,5 @@
   .finishes-page {
     grid-template-columns: minmax(0, 1fr);
   }
-  .contacts {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-}
 
-@media (min-width: 1120px) {
-  .collection-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding-top: clamp(32px, 4vw, 56px);
-  }
-  .collection-page > * {
-    grid-column: 1 / -1;
-  }
-  .collection-page > .kicker {
-    grid-area: 1 / 1;
-    align-self: end;
-  }
-  .collection-page h2 {
-    grid-area: 2 / 1;
-    align-self: start;
-    margin-bottom: 0;
-  }
-  .collection-page .chip-row {
-    grid-column: 2;
-    justify-content: flex-end;
-    margin: 0;
-  }
 }

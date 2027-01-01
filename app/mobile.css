@@ -5,9 +5,9 @@ nav.dock {
 }
 
 .counter {
-  --ink: #141412;
-  --ivory: #f4f0e8;
-  --honey: #d6ad60;
+  --ink: var(--control-surface);
+  --ivory: var(--control-ink);
+  --honey: var(--primary);
   position: relative;
 }
 .count-pill,
@@ -186,11 +186,11 @@ nav.dock {
 
 @media (max-width: 767px) {
   :root {
-    --header: 72px;
+    --header: 80px;
     --dock-height: calc(96px + env(safe-area-inset-bottom));
     --ink: #141412;
     --ivory: #f4f0e8;
-    --honey: #d6ad60;
+    --honey: var(--primary);
   }
   body {
     padding-bottom: var(--dock-height);
@@ -222,7 +222,12 @@ nav.dock {
     letter-spacing: -.035em;
     line-height: 24px;
   }
-  :is(header, footer) .lion { width: 40px; }
+  header .lion { width: 56px; }
+  footer .lion { width: 64px; }
+  @media (max-width: 359px) {
+    header .brand { gap: 4px; }
+    header .lion { width: 52px; }
+  }
   :is(header, footer) .brand-name {
     display: block;
     font: 650 9px/16px var(--sans);
@@ -254,7 +259,7 @@ nav.dock {
     top: 8px;
     bottom: 8px;
     width: calc((100% - 16px) / 5);
-    background: linear-gradient(120deg, #e5c47e, #c69a50);
+    background: var(--control-active);
     border-radius: 28px;
     transition: transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1);
   }
@@ -307,7 +312,7 @@ nav.dock {
     font-weight: 600;
   }
   .tray .primary {
-    background: linear-gradient(115deg, #e5c47e, #c69a50);
+    background: var(--control-active);
     color: var(--ink);
   }
   .spec-grid,
@@ -373,7 +378,7 @@ nav.dock {
   #planner {
     gap: 16px;
   }
-  #planner > div > p:not(.eyebrow) {
+  #planner > div {
     display: none;
   }
   #planner .eyebrow:before {
@@ -403,22 +408,6 @@ nav.dock {
   .phone-quote .primary,
   #planner .primary {
     border-radius: 32px;
-  }
-  #contact {
-    margin-top: 48px;
-  }
-  #contact .block {
-    padding: 24px 0;
-  }
-  #contact .block > .row:first-child {
-    display: none;
-  }
-  #contact .contacts {
-    margin: 0 0 16px;
-    padding: 0 0 16px;
-    border-top: none;
-    gap: 4px;
-    grid-template-columns: 1fr;
   }
   dialog[aria-labelledby="stone-title"] {
     border-radius: 28px 28px 0 0;

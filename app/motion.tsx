@@ -57,6 +57,7 @@ function themeAt(e: MouseEvent<HTMLButtonElement>, setDark: (value: boolean) => 
     apply();
     return;
   }
+  const compact = matchMedia("(max-width: 767px)").matches;
   const radius = Math.ceil(
     Math.hypot(Math.max(innerWidth - x, x), Math.max(innerHeight - y, y)),
   );
@@ -64,14 +65,14 @@ function themeAt(e: MouseEvent<HTMLButtonElement>, setDark: (value: boolean) => 
   transition.ready
     .then(() => {
       root.animate(
-        {
+        compact ? { opacity: [0, 1] } : {
           clipPath: [
             "circle(0px at " + x + "px " + y + "px)",
             "circle(" + radius + "px at " + x + "px " + y + "px)",
           ],
         },
         {
-          duration: 480,
+          duration: compact ? 240 : 480,
           easing: "cubic-bezier(.22,.8,.25,1)",
           pseudoElement: "::view-transition-new(root)",
         },
@@ -140,7 +141,8 @@ export function Motion() {
   } | null>(null);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    const removeEdgeMotion = installEdgeMotion();
+    const lite = document.documentElement.hasAttribute("data-lite");
+    const removeEdgeMotion = lite ? () => {} : installEdgeMotion();
     let edge: { list: HTMLElement; start: number; axis: "x" | "y" } | undefined;
     function start(e: TouchEvent) {
       edge = undefined;
@@ -238,7 +240,7 @@ export function Motion() {
       });
     }
     const clear = () => setSelection(null);
-    document.addEventListener("pointermove", move);
+    if (!lite) document.addEventListener("pointermove", move);
     document.addEventListener("pointerleave", reset);
     document.addEventListener("selectionchange", select);
     window.addEventListener("scroll", clear, true);

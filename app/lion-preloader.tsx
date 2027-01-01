@@ -41,6 +41,7 @@ export default function LionPreloader() {
     const main = pl.querySelector<SVGPathElement>(".main")!;
     const echo = pl.querySelector<SVGPathElement>(".echo")!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const lite = root.hasAttribute("data-lite");
     const start = performance.now();
     let ready = false;
     let frame = 0;
@@ -100,7 +101,7 @@ export default function LionPreloader() {
       stage.style.filter = `blur(${18 * k}px)`;
       // The page follows the rising edge on the same clock as the two curtains.
       site.style.transform = `translateY(${90 * (1 - r)}px) scale(${.93 + .07 * r})`;
-      site.style.filter = `blur(${16 * (1 - r)}px)`;
+      if (!lite) site.style.filter = `blur(${16 * (1 - r)}px)`;
     };
 
     const tick = (now: number) => {
@@ -118,7 +119,7 @@ export default function LionPreloader() {
           );
         }
         const held = elapsed - morphTime;
-        if (held >= timing.hold && ((ready && document.readyState === "complete") || held >= 6000)) {
+        if (held >= timing.hold && (ready || held >= 6000)) {
           liftStart = now;
           root.dataset.intro = "lift";
           if (!calm.matches) pl.classList.add("exit");
@@ -170,7 +171,7 @@ export default function LionPreloader() {
           <div className="halo" />
           <div className="goo">
             <div className="orb" />
-            <img src="/stone/lion-preloader.webp" alt="" width="800" height="781" fetchPriority="high" />
+            <img src="/stone/rk-lion.webp" alt="" width="768" height="768" fetchPriority="high" />
           </div>
           <div className="shine" />
         </div>

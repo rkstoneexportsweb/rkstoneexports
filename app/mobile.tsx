@@ -1,16 +1,17 @@
 import { CatalogueDownload, StoneStack } from "./hero";
-import { StoneCard } from "./gallery";
+import { matchesFor, order, StoneFilters, type Filters } from "./stone-filters";
+import { ProjectGallery, StoneCard } from "./gallery";
 import { Services } from "./workshop";
 import { ArrowRight } from "lucide-react";
 import { Count, reduced } from "./motion";
-import Image from "next/image";
+import { Thumbnail as Image } from "./skeletons";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   House,
   LayoutGrid,
   Layers3,
   Calculator,
-  MessageSquare,
+  Images,
   Plus,
   ChevronDown,
   ClipboardList,
@@ -19,7 +20,8 @@ import {
 import {
   stones,
   photo,
-  finishNames,
+  isIllustration,
+  standardNames,
   finishes,
   specials,
   type Finish,
@@ -29,16 +31,17 @@ import {
 const tabs = [
   ["home", "Home", House],
   ["collection", "Stones", LayoutGrid],
+  ["gallery", "Gallery", Images],
   ["finishes", "Finishes", Layers3],
   ["planner", "Estimate", Calculator],
-  ["quote", "Quote", MessageSquare],
 ] as const;
-export type View = (typeof tabs)[number][0] | "contact";
+export type View = (typeof tabs)[number][0] | "contact" | "quote";
 export type Receipt = {
   item: QuoteItem;
   action: "Added" | "Updated" | "In quote";
 };
 export function currentView(): View {
+  if (location.hash === "#quote") return "quote";
   if (location.hash === "#contact") return "contact";
   return tabs.find(([id]) => location.hash === "#" + id)?.[0] ?? "home";
 }
@@ -48,6 +51,7 @@ export function Dock({ view, go }: { view: View; go: Navigate }) {
     <nav className="dock" aria-label="Main">
       <span
         aria-hidden="true"
+        hidden={view === "quote" || view === "contact"}
         style={{
           transform:
             "translateX(" + tabs.findIndex(([id]) => id === view) * 100 + "%)",
@@ -184,7 +188,7 @@ export function Counter({
         <span className="cart-receipt" aria-hidden="true">
           {receipt && (
             <span className="receipt-item" key={receipt.item.name + detail}>
-              {stone && surface && surface !== "Tumbled" ? (
+              {stone && surface ? (
                 <Image width={44} height={44} src={photo(stone.colour, surface)} alt="" />
               ) : <Layers3 />}
               <span>
@@ -216,11 +220,11 @@ export function Counter({
                 item.name.startsWith(s.colour + " limestone"),
               );
               const finish = stone?.available.find((f) =>
-                item.name.endsWith(f),
+                item.name.endsWith(" · " + f),
               );
               return (
                 <div key={item.name + i}>
-                  {stone && finish && finish !== "Tumbled" ? (
+                  {stone && finish ? (
                     <Image
                       width={48}
                       height={48}
@@ -261,6 +265,11 @@ export function Counter({
             Undo removal
           </button>
         )}
+        {!items.length && (
+          <button className="full" onClick={() => { setOpen(false); go("quote"); }}>
+            Request a quote
+          </button>
+        )}
         <button
           className="primary full"
           onClick={() => {
@@ -275,10 +284,6 @@ export function Counter({
   );
 }
 
-const order = ["Grey", "Green", "Yellow", "Chocolate", "Black"].map((c) =>
-  stones.findIndex((s) => s.colour === c),
-);
-type Filters = { colour: string; finish: string };
 type OpenStone = (i: number, f: Finish, source: HTMLElement) => void;
 
 export function CataloguePages({
@@ -287,6 +292,7 @@ export function CataloguePages({
   filters,
   filter,
   openStone,
+  estimateProject,
   add,
 }: {
   view: View;
@@ -294,15 +300,13 @@ export function CataloguePages({
   filters: Filters;
   filter: (values: Filters) => void;
   openStone: OpenStone;
+  estimateProject: (index: number, finish: Finish) => void;
   add: (name: string) => void;
 }) {
   const [expanded, setExpanded] = useState<Finish | null>("Natural");
-  const variants = order.filter(
-      (i) =>
-        (!filters.colour || filters.colour === stones[i].colour) &&
-        (!filters.finish ||
-          stones[i].available.includes(filters.finish as Finish)),
-    );
+  const [visited, setVisited] = useState<Finish[]>(["Natural"]);
+  const selected = filters.finish || filters.special;
+  const matches = matchesFor(filters);
   function strip(f: Finish) {
     return (
       <div className="samples">
@@ -314,14 +318,12 @@ export function CataloguePages({
               aria-label={stones[i].colour + " " + f}
               onClick={(e) => openStone(i, f, e.currentTarget)}
             >
-              {f !== "Tumbled" && (
-                <Image
-                  width={120}
-                  height={120}
-                  src={photo(stones[i].colour, f)}
-                  alt=""
-                />
-              )}
+              <Image
+                width={120}
+                height={120}
+                src={photo(stones[i].colour, f)}
+                alt=""
+              />
               <span>{stones[i].colour}</span>
             </button>
           ))}
@@ -386,57 +388,22 @@ export function CataloguePages({
         </section>
       </div>
     );
+  if (view === "gallery")
+    return <ProjectGallery open={openStone} estimate={estimateProject} />;
   if (view === "collection")
     return (
       <section className="phone-page collection-page">
-        <p className="kicker">Catalogue</p>
-        <h2>Find your stone</h2>
-        {(["colour", "finish"] as const).map((field) => (
-          <div className="chip-row" key={field} role="group" aria-label={field}>
-            {[
-              "",
-              ...(field === "colour"
-                ? order.map((i) => stones[i].colour)
-                : finishNames),
-            ].map((value) => (
-              <button
-                key={value}
-                aria-pressed={filters[field] === value}
-                onClick={(e) => {
-                  filter({ ...filters, [field]: value });
-                  e.currentTarget.scrollIntoView({
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                      .matches
-                      ? "instant"
-                      : "smooth",
-                    inline: "center",
-                    block: "nearest",
-                  });
-                }}
-              >
-                {field === "colour" && value && (
-                  <Image
-                    src={photo(value, "Satin")}
-                    width={16}
-                    height={16}
-                    alt=""
-                  />
-                )}
-                {value || (field === "colour" ? "All colours" : "All finishes")}
-              </button>
-            ))}
-          </div>
-        ))}
+        <StoneFilters filter={filter} filters={filters} count={matches.length} />
         <div className="stone-grid" data-stones>
-          {variants.map((i) => (
+          {matches.map(({ index, finishes }) => (
             <StoneCard
-              key={i}
-              index={i}
-              filter={filters.finish}
+              key={index}
+              index={index}
+              finishes={finishes}
               open={openStone}
             />
           ))}
-          {!filters.finish && !filters.colour && (
+          {!selected && !filters.colour && (
             <article className="outdoor glass-soft">
               <p className="eyebrow">Outdoor</p>
               <h3>Cobbles &amp; pavers</h3>
@@ -446,75 +413,53 @@ export function CataloguePages({
           )}
         </div>
         <p className="hint wide-only">Natural stone varies by lot. Photos are indicative.</p>
-        {!variants.length && (
-          <>
-            <p>
-              {filters.finish} isn’t listed for {filters.colour} limestone.
-            </p>
-            <button onClick={() => filter({ finish: "", colour: "" })}>
-              Clear filters
-            </button>
-          </>
-        )}
+        {!matches.length && <p>No matching stone. Clear the filters to see all finishes.</p>}
       </section>
     );
   if (view === "finishes")
     return (
       <div className="phone-page finishes-page" key="finishes">
-        <section>
-          <p className="kicker">Surfaces</p>
-          <h2>Finishes</h2>
-          {finishNames.map((f) => (
-            <div className="surface" key={f}>
-              <button
-                aria-expanded={expanded === f}
-                aria-controls={"finish-" + f}
-                onClick={() => setExpanded(expanded === f ? null : f)}
-              >
-                {f}
-                <ChevronDown />
-              </button>
-              <div
-                id={"finish-" + f}
-                className="finish-panel"
-                inert={expanded !== f}
-                aria-hidden={expanded !== f}
-              >
-                <div>
-                  <p>{finishes[f]}</p>
-                  {strip(f)}
-                  <button
-                    className="plain wide-only"
-                    onClick={() => {
-                      filter({ finish: f, colour: "" });
-                      go("collection");
-                    }}
-                  >
-                    View {f.toLowerCase()} stones <ArrowRight />
-                  </button>
+        {[standardNames, specials].map((group, section) => (
+          <section key={section}>
+            <h2>{section ? "Special finishes" : "Standard finishes"}</h2>
+            {group.map((f, position) => (
+              <div className="surface" key={f}>
+                <button
+                  aria-expanded={expanded === f}
+                  aria-controls={"finish-" + section + "-" + position}
+                  onClick={() => {
+                    if (!visited.includes(f)) setVisited([...visited, f]);
+                    setExpanded(expanded === f ? null : f);
+                  }}
+                >
+                  {f}
+                  <ChevronDown />
+                </button>
+                <div
+                  id={"finish-" + section + "-" + position}
+                  className="finish-panel"
+                  inert={expanded !== f}
+                  aria-hidden={expanded !== f}
+                >
+                  <div>
+                    <p>{finishes[f]}</p>
+                    {isIllustration(f) && <small>Illustrative samples. Confirm the finish before ordering.</small>}
+                    {visited.includes(f) && strip(f)}
+                    <button
+                      className="plain"
+                      onClick={() => {
+                        filter({ finish: section ? "" : f, special: section ? f : "", colour: "" });
+                        go("collection");
+                      }}
+                    >
+                      View {f.toLowerCase()} stones <ArrowRight />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </section>
-        <section>
-          <p className="kicker">On request</p>
-          <h2>Special finishes</h2>
-          <p>
-            Photos are coming soon. Ask about colour availability when you
-            request a quote.
-          </p>
-          {specials.map((s) => (
-            <button
-              className="special"
-              key={s}
-              onClick={() => add("Special finish · " + s)}
-            >
-              {s}
-              <Plus />
-            </button>
-          ))}
-        </section>
+            ))}
+          </section>
+        ))}
       </div>
     );
   return null;

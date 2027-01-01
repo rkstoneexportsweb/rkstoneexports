@@ -8,12 +8,20 @@ A mobile-first natural stone catalogue for buyers in India and abroad. A buyer c
 
 - Open RK-Stone-Mobile.html for the phone preview or RK-Stone-Preview.html for the responsive version. The map requires internet access.
 - The factory gallery uses four labelled illustrative images. Only the owner or an authorized CMS editor can publish replacements in the future. Public uploads are disabled.
-- Unfiltered cards cycle through photographed finishes. Within a selected finish, the slides show a sample and two detail crops. Tumbled and special finishes have no photos yet. Manual swiping or zooming pauses the carousel.
+- Stones shows one card per colour. Swipe or use the arrow keys on a photo to browse its available finishes. Selecting a finish shows only matching colours and keeps each photo on that finish. The floating Filters button appears after scrolling past the filters in multi-result lists. The full-screen viewer opens on the displayed finish and offers the full sample and two detail crops.
+- Gallery occupies the middle mobile tab. The large or compact layout preference is stored on the device. Open Quote from the header cart. The desktop header also links to Gallery.
+
+### Project and finish samples
+
+- Add each project image to `public/projects/` and register its path, title, colour, finish and illustration status once in `lib/projects.ts`. The Gallery, stone carousel and estimator use that record. Invalid pairings are omitted. The carousel shows the selected finish first and labels other finishes of the same stone.
+- Edit `stones[].available` in `lib/catalogue.ts` to change the supported combinations. The special pairings are provisional. Confirm them with the owner before launch. Store each square sample at the WebP path returned by `photo()`. Update `isIllustration()` when substituting verified photography.
+- The nine project illustrations and the Tumbled and special finish illustrations are generated examples. Replace them with approved photographs before public launch. Rebuild the export after changes. The static preview has no admin upload endpoint.
 
 ### Run the static catalogue
 
 - Run `npm ci` and `npm run dev` to work on the site.
 - Run `npm run build` to generate `out/`. Serve the entire directory at a web root. For a local preview, `npm start` uses Python 3 at http://127.0.0.1:3000.
+- The build also creates 192 px WebP swatches and a revisioned asset worker. Deploy the complete export at the origin root over HTTPS (localhost works for testing). Serve /sw.js as JavaScript with Cache-Control: no-cache. The worker reuses public images, fonts, CSS and scripts across visits and removes superseded revisions on activation. It skips HTML, enquiries, maps and the catalogue PDF. Development uses the original images and normal browser caching.
 - Edit [catalogue data](lib/catalogue.ts) for products, sizes, finishes and enquiry destinations. The images in [public/stone](public/stone) come from the supplied prototype and logos. The hero is a composite using the sample textures.
 - The static site requires no Supabase credentials. The session proxy is parked in `lib/supabase/inactive-proxy.ts` for the CMS phase. Remove static export mode before enabling server-dependent routes.
 - The current UI uses native controls adapted from the prototype, Tailwind preflight, CSS tokens, Lucide React, GSAP and Lenis. Complete the component-library migration when the prescribed packages are available. The display and interface fonts load locally from [app/fonts](app/fonts) through Next.js. See the [font licenses](public/font-licenses.txt).

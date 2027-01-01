@@ -1,0 +1,215 @@
+/* A stable title row shares the navbar's sticky offset, including its compact state. */
+.section-heading {
+  position: sticky;
+  top: calc(var(--header) + env(safe-area-inset-top));
+  z-index: 17;
+  margin-top: 16px;
+  background: var(--background);
+  transition: top 280ms cubic-bezier(.42,0,.58,1), box-shadow 200ms;
+}
+/* When pinned, the two rows share one background and a single lower shadow. */
+header.glass-live:has(+ .section-heading.pinned) {
+  background: var(--background);
+  border-bottom-color: transparent;
+}
+header.glass-live:has(+ .section-heading.pinned)::before { content: none; }
+.section-heading.pinned {
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.section-line {
+  width: min(560px, 100% - 32px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: relative;
+}
+.section-heading h1 {
+  font: 500 40px/48px var(--serif);
+  margin: 0;
+  transform-origin: left center;
+  transition: transform 320ms var(--glass-ease);
+}
+.section-heading.pinned h1 { transform: scale(.6); }
+.section-tools {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+}
+.piece-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: transform 240ms var(--glass-ease), opacity 200ms, visibility 0s 200ms;
+}
+.pinned .piece-summary {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.piece-summary span { color: var(--muted-foreground); font: 500 12px/16px var(--sans); }
+.piece-summary strong {
+  color: var(--gold-text);
+  font: 500 28px/32px var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.piece-summary bdi { display: block; max-width: 30vw; overflow-wrap: anywhere; }
+.section-heading + .page-viewport :is(.phone-page, #planner, .contact-page) { padding-top: 16px; }
+.section-heading + .page-viewport .project-grid { margin-top: 0; }
+.phone-quote .progress-line { grid-column: 1 / -1; }
+html:has(.section-heading) { scroll-padding-top: calc(var(--header) + 68px + env(safe-area-inset-top)); }
+@media (max-width: 599px) {
+  .piece-summary { gap: 8px; }
+  .piece-summary span { max-width: 64px; text-align: right; }
+  .piece-summary strong { font-size: 22px; line-height: 24px; }
+}
+@media (min-width: 768px) {
+  .section-heading { margin-top: 32px; top: var(--header); }
+  header.compact + .section-heading { top: calc(var(--header) - 12px); }
+  .section-line { width: min(1200px, 100% - 2 * var(--gutter)); height: 72px; }
+  .section-heading h1 { font-size: 64px; line-height: 72px; }
+  .section-heading.pinned h1 { transform: scale(.5); }
+  .section-heading + .page-viewport :is(.phone-page, #planner, .contact-page) { padding-top: 32px; }
+  html:has(.section-heading) { scroll-padding-top: calc(var(--header) + 80px); }
+}
+
+/* Footer hierarchy comes from aligned columns and spacing. */
+footer.site-footer {
+  margin-top: 48px;
+  background: var(--surface-2);
+}
+.footer-inner {
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand top"
+    "contact contact"
+    "business business"
+    "privacy privacy";
+  gap: 24px 12px;
+  align-items: start;
+  padding-block: 32px 20px;
+}
+.footer-brand { grid-area: brand; }
+.footer-brand .brand { width: fit-content; }
+.footer-brand p { display: none; }
+.footer-top {
+  grid-area: top;
+  justify-self: end;
+  align-self: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--glass-sheen), var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--rim);
+}
+.footer-top svg, .footer-contact svg, .site-footer summary svg {
+  width: 18px;
+  height: 18px;
+  color: var(--gold-text);
+}
+.footer-top:hover svg { transform: translateY(-2px); }
+.foot-nav { display: none; grid-area: explore; }
+.footer-contact { grid-area: contact; min-width: 0; }
+.foot-label, .footer-business dt {
+  color: var(--gold-text);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font: 600 12px/16px var(--sans);
+}
+.foot-label { margin-bottom: 8px; }
+.footer-contact > :is(a, span), .foot-nav a {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  min-height: 44px;
+  gap: 12px;
+  font: 500 14px/24px var(--sans);
+  overflow-wrap: anywhere;
+  padding: 0;
+}
+.footer-contact svg { flex: none; }
+.foot-nav a::after { content: none; }
+.foot-nav a[aria-current] { color: var(--gold-text); }
+.footer-business {
+  grid-area: business;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  font: 500 14px/24px var(--sans);
+  align-self: center;
+}
+.footer-business dt { margin-bottom: 4px; }
+.footer-business dd { font-variant-numeric: tabular-nums; }
+.site-footer details { grid-area: privacy; margin: 0; }
+.site-footer summary {
+  min-height: 44px;
+  gap: 8px;
+  justify-content: flex-start;
+  width: fit-content;
+}
+.site-footer details p { font-size: 14px; line-height: 24px; margin-top: 4px; }
+@media (max-width: 399px) {
+  .footer-top { padding: 0; }
+  .footer-top span { display: none; }
+}
+@media (max-width: 767px) {
+  .footer-business { display: grid; gap: 8px; }
+  .footer-business div { display: grid; grid-template-columns: 80px 1fr; align-items: center; }
+  .footer-business dt { margin: 0; }
+}
+@media (min-width: 768px) {
+  footer.site-footer { margin-top: 0; }
+  .footer-inner {
+    max-width: 1200px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(260px, 1.15fr);
+    grid-template-areas:
+      "brand explore contact"
+      "business business top";
+    gap: 24px 32px;
+    padding-block: 48px 24px;
+  }
+  .footer-brand .brand { font-size: clamp(24px, 2vw, 32px); gap: 12px; }
+  .footer-brand .lion { width: clamp(64px, 5vw, 76px); }
+  .footer-brand p { display: block; margin-top: 16px; max-width: 32ch; font-size: 14px; }
+  .foot-nav {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: start;
+    gap: 0 24px;
+  }
+  .foot-nav .foot-label { grid-column: 1 / -1; }
+  .site-footer details {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: start;
+    width: calc(100% - 152px);
+  }
+  .site-footer details[open] { width: 100%; }
+  .site-footer details[open] summary { max-width: calc(100% - 152px); }
+  .footer-top { z-index: 1; align-self: start; }
+  .footer-business { align-self: start; }
+  .site-footer details p { max-width: 80ch; }
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "brand contact"
+      "explore business"
+      "privacy top";
+  }
+  .site-footer details { grid-area: privacy; width: 100%; }
+  .site-footer details[open] summary { max-width: none; }
+}

@@ -77,7 +77,6 @@ export function Quote({
         }
       }}
     >
-      <h2 id="quote-title">Request a quote</h2>
       <ol className="progress-line" aria-label="Quote progress">
         {["Enquiry", "Contact", "Review"].map((name, i) => (
           <li

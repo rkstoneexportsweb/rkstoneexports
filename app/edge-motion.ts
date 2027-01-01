@@ -17,7 +17,7 @@ export function installEdgeMotion() {
   function canPull(e: Event) {
     return motion.matches && !document.documentElement.hasAttribute("data-intro") &&
       e.target instanceof Element &&
-      !e.target.closest("dialog,.stone-view,.tray,.dock,[role=listbox]") &&
+      !e.target.closest("dialog,.stone-view,.tray,.dock,.quick-filters,[role=listbox]") &&
       !(e.target instanceof HTMLTextAreaElement && e.target.scrollHeight > e.target.clientHeight) &&
       !document.querySelector("dialog[open],.map-expanded,.stone-view,.tray[data-open=true]") &&
       (window.visualViewport?.scale ?? 1) === 1;

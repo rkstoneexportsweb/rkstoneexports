@@ -296,6 +296,10 @@ nav.dock [aria-current] {
   justify-content: space-between;
   pointer-events: none;
 }
+:is(.stone-card, .return-caption) .slide-indicator {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
 .slide-indicator div {
   display: flex;
   gap: 4px;

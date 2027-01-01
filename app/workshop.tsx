@@ -1,6 +1,7 @@
+import { useCarouselSwipe } from "./carousel-swipe";
 import { animateCard } from "./card-transition";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { MediaImage as Image } from "./skeletons";
 import {
   MapPin,
   ArrowUpRight,
@@ -33,11 +34,12 @@ const samples: FactoryMedia[] = [
 export function FactoryGallery() {
   const viewport = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLElement>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const track = useRef<HTMLDivElement>(null);
   const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const running = visible && !paused;
+  const swipe = useCarouselSwipe(step, () => setPaused(true));
 
   function step(direction: number) {
     setSlide(({ index: current }) => ({
@@ -109,39 +111,38 @@ export function FactoryGallery() {
           step(e.key === "ArrowLeft" ? -1 : 1);
         }}
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest("button")) return;
-          start.current = { x: e.clientX, y: e.clientY };
+          if (!e.isPrimary) return swipe.cancel();
+          if (e.button !== 0 || (e.target as Element).closest("button")) return;
+          swipe.start(e, track.current);
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
-        onPointerCancel={() => { start.current = null; }}
-        onPointerUp={(e) => {
-          if (!start.current || !e.isPrimary) return;
-          const dx = e.clientX - start.current.x;
-          const dy = e.clientY - start.current.y;
-          start.current = null;
-          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-        }}
+        onPointerMove={swipe.move}
+        onPointerCancel={swipe.cancel}
+        onLostPointerCapture={swipe.cancel}
+        onPointerUp={swipe.end}
       >
-        {samples.map((sample, i) => {
-          const offset = (i - index + samples.length) % samples.length;
-          const position = offset === 0 ? 0 : offset === samples.length - 1 ? -1 : 1;
-          return (
-            <div
-              key={sample.src}
-              className="factory-frame"
-              aria-hidden={i !== index}
-              data-moving={i === index || i === previous}
-              style={{ transform: 'translateX(' + position * 100 + '%)' }}
-            >
-              {sample.video ? (
-                <video src={sample.src} aria-label={sample.alt} muted playsInline loop
-                  preload="metadata" disablePictureInPicture />
-              ) : (
-                <Image src={sample.src} width={760} height={504} alt={sample.alt} draggable={false} />
-              )}
-            </div>
-          );
-        })}
+        <div className="factory-track" ref={track}>
+          {samples.map((sample, i) => {
+            const offset = (i - index + samples.length) % samples.length;
+            const position = offset === 0 ? 0 : offset === samples.length - 1 ? -1 : 1;
+            return (
+              <div
+                key={sample.src}
+                className="factory-frame"
+                aria-hidden={i !== index}
+                data-moving={i === index || i === previous}
+                style={{ transform: 'translateX(' + position * 100 + '%)' }}
+              >
+                {sample.video ? (
+                  <video src={sample.src} aria-label={sample.alt} muted playsInline loop
+                    preload="metadata" disablePictureInPicture />
+                ) : (
+                  <Image src={sample.src} width={760} height={504} alt={sample.alt} draggable={false} />
+                )}
+              </div>
+            );
+          })}
+        </div>
         <div className="factory-controls">
           <button aria-label={paused ? "Play factory carousel" : "Pause factory carousel"}
             onClick={() => setPaused(!paused)}>
@@ -291,6 +292,7 @@ function AreaMap({ link }: { link: string }) {
         <iframe
           title="Chengole, Tandur area map"
           src={areaMap}
+          onLoad={e => e.currentTarget.classList.add("ready")}
           loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
         />

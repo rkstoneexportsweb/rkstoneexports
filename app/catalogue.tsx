@@ -12,9 +12,12 @@ import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUp,
+  Grid2X2,
+  Rows2,
   ArrowRight,
   ArrowUpRight,
   Calculator,
+  ChevronDown,
   Layers3,
   Mail,
   MapPin,
@@ -29,32 +32,86 @@ import {
   company,
   estimate,
   finishNames,
+  standardNames,
+  specials,
   photo,
   sizes,
   stones,
   type Finish,
   type QuoteItem,
 } from "@/lib/catalogue";
+import { emptyFilters } from "./stone-filters";
 import { ChoiceField } from "./choice-field";
-import { Quote } from "./quote";
+import { QuoteSkeleton } from "./skeletons";
+import Effects from "./effects";
 
-const Effects = dynamic(() => import("./effects"), { ssr: false });
+const Quote = dynamic(() => import("./quote").then(m => m.Quote), { loading: QuoteSkeleton });
 const links = [
-  ["home", "Home"], ["collection", "Stones"], ["finishes", "Finishes"],
+  ["home", "Home"], ["collection", "Stones"], ["gallery", "Gallery"], ["finishes", "Finishes"],
   ["planner", "Estimate"], ["contact", "Contact"],
 ] as const;
 const storage = "rk-items-v1";
-const emptyFilters = { colour: "", finish: "" };
 
 function Brand() {
   return (
     <a href="#home" className="brand">
-      <Image className="lion" src="/stone/rkstones-gold.png" width={192} height={187} alt="" loading="eager" />
+      <Image className="lion" src="/stone/rk-lion-small.webp" width={160} height={160} alt="" loading="eager" />
       <span>RK <span className="brand-name">Stone Exports</span></span>
     </a>
   );
 }
+
+function SectionHeading({ view, pieces, title, compactGrid, switchGrid }: {
+  view: View;
+  pieces: number;
+  title: string;
+  compactGrid: boolean;
+  switchGrid: (compact: boolean) => void;
+}) {
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = bar.current!;
+    // The slot stays the same height so shrinking the lettering cannot shift the scroll position.
+    function sync() {
+      if (scrollY > 32) element.classList.add("pinned");
+      else if (scrollY < 12) element.classList.remove("pinned");
+    }
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
+
+  return (
+    <div ref={bar} className="section-heading">
+      <div className="section-line">
+        <h1>{title}</h1>
+        <div className="section-tools">
+          {view === "planner" && (
+            <div className="piece-summary" aria-hidden="true">
+              <span>Estimated pieces</span>
+              <strong><Count value={pieces} /></strong>
+            </div>
+          )}
+          {view === "gallery" && (
+            <div className="view-switch glass-soft" role="group" aria-label="Gallery layout">
+              <button aria-label="Large photos" title="Large photos" aria-pressed={!compactGrid}
+                onClick={() => switchGrid(false)}><Rows2 /></button>
+              <button aria-label="Compact grid" title="Compact grid" aria-pressed={compactGrid}
+                onClick={() => switchGrid(true)}><Grid2X2 /></button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Catalogue() {
+  const [compactGrid, setCompactGrid] = useState(false);
+  function switchGrid(next: boolean) {
+    setCompactGrid(next);
+    try { localStorage.setItem("rk-gallery-view", next ? "compact" : "large"); } catch {}
+  }
   const [phone, setPhone] = useState(false);
   const [route, setRoute] = useState<View>("home");
   const view = phone && route === "contact" ? "home" : route;
@@ -65,11 +122,11 @@ export default function Catalogue() {
   const oldView = useRef<View>("home");
   const title = links.find(([id]) => id === view)?.[1] ?? "Request a quote";
   useLayoutEffect(() => {
-    const order = ["home", "collection", "finishes", "planner", "contact", "quote"];
+    const order = ["home", "collection", "gallery", "finishes", "planner", "contact", "quote"];
     const direction = order.indexOf(view) - order.indexOf(oldView.current);
     oldView.current = view;
     if (
-      !direction ||
+      !direction || document.documentElement.hasAttribute("data-intro") ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
@@ -86,11 +143,11 @@ export default function Catalogue() {
         [
           {
             opacity: 0.45,
-            transform: "translate3d(" + Math.sign(direction) * 24 + "px,0,0)",
+            transform: "translate3d(" + Math.sign(direction) * (phone ? 14 : 24) + "px,0,0)",
           },
           { opacity: 1, transform: "none" },
         ],
-        { duration: 300, easing: "cubic-bezier(.22,.8,.32,1)" },
+        { duration: phone ? 260 : 300, easing: "cubic-bezier(.22,.8,.32,1)" },
       );
     }
   }, [view, phone]);
@@ -128,8 +185,8 @@ export default function Catalogue() {
     const source =
       origin.current?.getBoundingClientRect() ?? document.activeElement?.getBoundingClientRect();
     const stone = stones.find((s) => name.startsWith(s.colour + " limestone"));
-    const surface = stone?.available.find((f) => name.endsWith(f));
-    if (!pill || !source || !stone || !surface || surface === "Tumbled") return;
+    const surface = stone?.available.find((f) => name.endsWith(" · " + f));
+    if (!pill || !source || !stone || !surface) return;
     const target = pill.getBoundingClientRect();
     const img = document.createElement("img");
     img.src =
@@ -166,6 +223,9 @@ export default function Catalogue() {
   const [metric, setMetric] = useState(true);
   const [waste, setWaste] = useState("10");
 
+  // Keep a started draft mounted when browsing other sections.
+  const [startedQuote, setStartedQuote] = useState(false);
+  useEffect(() => { if (view === "quote") setStartedQuote(true); }, [view]);
   const [items, setItems] = useState<QuoteItem[]>([]);
 
   const product = stones[index];
@@ -175,6 +235,7 @@ export default function Catalogue() {
 
   useEffect(() => {
     try {
+      setCompactGrid(localStorage.getItem("rk-gallery-view") === "compact");
       const saved = JSON.parse(localStorage.getItem(storage) || "[]");
       if (
         Array.isArray(saved) &&
@@ -206,7 +267,10 @@ export default function Catalogue() {
         finish = params.get("finish") || "";
       setFilters({
         colour: stones.some((s) => s.colour === colour) ? colour : "",
-        finish: finishNames.includes(finish as Finish) ? finish : "",
+        finish: standardNames.find(f => f === finish) ?? "",
+        special: standardNames.some(f => f === finish) ? "" :
+          params.get("special") === "all" ? "all" :
+          specials.find(f => f === params.get("special") || f === finish) ?? "",
       });
       const selected = stones.findIndex(
         (s) => s.colour === params.get("stone"),
@@ -242,7 +306,7 @@ export default function Catalogue() {
     animateFilters.current = null;
   }, [filters]);
   function filter(next: typeof filters) {
-    if (next.colour === filters.colour && next.finish === filters.finish) return;
+    if (next.colour === filters.colour && next.finish === filters.finish && next.special === filters.special) return;
     animateFilters.current = captureCards();
     setFilters(next);
     const url = new URL(location.href);
@@ -258,21 +322,20 @@ export default function Catalogue() {
       url.searchParams.set("stone", stones[i].colour);
       url.searchParams.set("surface", f);
     }
-    history.replaceState(i === undefined ? null : history.state, "", url);
+    return url;
   }
   function openStone(i: number, f: Finish, source?: HTMLElement) {
     origin.current = source?.closest(".stone-card") ?? source ?? null;
     setNote(null);
     setLeaving(false);
-    history.pushState({ detail: true }, "", location.href);
+    history.pushState({ detail: true }, "", detailUrl(i, f));
     setIndex(i);
     setFinish(f);
-    detailUrl(i, f);
     setViewing(true);
   }
   function closeDetail() {
     setLeaving(true);
-    detailUrl();
+    history.replaceState(null, "", detailUrl());
   }
   function back() {
     if (leaving) return;
@@ -308,6 +371,7 @@ export default function Catalogue() {
       <Motion />
       <div
         className="site-root"
+        data-compact={compactGrid}
         inert={viewing}
         onClick={(e) => {
           // Preserve native links for new tabs, modified clicks and copying a URL.
@@ -360,6 +424,10 @@ export default function Catalogue() {
             </div>
           </div>
         </header>
+        {view !== "home" && (
+          <SectionHeading key={view} view={view} title={view === "quote" ? "Quote" : title}
+            pieces={pieces} compactGrid={compactGrid} switchGrid={switchGrid} />
+        )}
         <div className="page-viewport">
           <div className="page-content">
             <main data-view={view}>
@@ -371,13 +439,17 @@ export default function Catalogue() {
                   filter={filter}
                   add={add}
                   openStone={openStone}
+                  estimateProject={(i, f) => {
+                    setIndex(i);
+                    setFinish(f);
+                    go("planner");
+                  }}
                 />
                 <section className="phone-page phone-quote" hidden={view !== "quote"}>
-                  <p className="kicker">Enquiry</p>
-                  <Quote items={items} update={update} />
+                  {(view === "quote" || startedQuote) && <Quote items={items} update={update} />}
                 </section>
               </div>
-              {view === "home" && (
+              {!phone && view === "home" && (
                 <section id="home" className="hero">
                   <div className="wrap hero-grid">
                     <div className="intro">
@@ -410,7 +482,7 @@ export default function Catalogue() {
                     <div className="wrap">
                       {[
                         [Palette, "5 colours", "Natural limestone"],
-                        [Layers3, "5 finishes", "Natural to polished"],
+                        [Layers3, finishNames.length + " finishes", "Standard and special"],
                         [Ruler, "20–30 mm", "Thickness range"],
                         [Calculator, "4 sizes", "Custom cuts available"],
                       ].map(([Icon, title, caption]) => (
@@ -426,9 +498,8 @@ export default function Catalogue() {
                   </div>
                 </section>
               )}
-              <section id="planner" className="wrap block split" hidden={view !== "planner"}>
+              {view === "planner" && <section id="planner" className="wrap block split">
                 <div>
-                  <p className="eyebrow">Quantity planner</p>
                   <h2>How many pieces?</h2>
                   <p>
                     Enter the area to cover and allow extra for cutting and
@@ -515,7 +586,7 @@ export default function Catalogue() {
                     Add to quote <Plus />
                   </button>
                 </form>
-              </section>
+              </section>}
               {view === "home" && (
                 <div className="wrap business">
                   {phone ? <Workshop /> : (
@@ -529,7 +600,6 @@ export default function Catalogue() {
               {view === "contact" && (
                 <section className="wrap block split contact-page">
                   <div>
-                    <p className="eyebrow">Contact</p>
                     <h2>Discuss your project</h2>
                     <p>Share the finish, dimensions and delivery location for your project.</p>
                     <a href={"https://wa.me/" + company.phone}>
@@ -545,36 +615,43 @@ export default function Catalogue() {
               )}
             </main>
             <footer className="band site-footer" id={phone ? "contact" : undefined}>
-              <div className="wrap block">
-                <div className="contacts">
+              <div className="wrap footer-inner">
+                <div className="footer-brand">
+                  <Brand />
+                  <p>Natural limestone, precision cut in Tandur for projects in India and abroad.</p>
+                </div>
+                <button className="footer-top glass-control" aria-label="Back to top" onClick={() => {
+                  document.querySelector("header")?.focus({ preventScroll: true });
+                  scrollToTop();
+                }}>
+                  <span>Back to top</span><ArrowUp />
+                </button>
+                <nav className="foot-nav" aria-label="Explore">
+                  <p className="foot-label">Explore</p>
+                  {links.map(([id, title]) => (
+                    <a key={id} href={"#" + id} aria-current={view === id ? "page" : undefined}>
+                      {title}
+                    </a>
+                  ))}
+                </nav>
+                <div className="footer-contact">
+                  <p className="foot-label">Contact</p>
                   <a href={"https://wa.me/" + company.phone}>
                     <MessageCircle /> +91 98481 28577
                   </a>
                   <a href={"mailto:" + company.email}>
-                    <Mail />
-                    {company.email}
+                    <Mail />{company.email}
                   </a>
-                  <span>
-                    <MapPin />
-                    {company.location}
-                  </span>
+                  <span><MapPin />{company.location}</span>
                 </div>
-                <div className="row">
-                  <Brand />
-                  <button onClick={() => {
-                    document.querySelector("header")?.focus({ preventScroll: true });
-                    scrollToTop();
-                  }}>
-                    Back to top <ArrowUp />
-                  </button>
-                  <small>
-                    {company.owner} | Owner | GSTIN {company.gst}
-                  </small>
-                </div>
+                <dl className="footer-business">
+                  <div><dt>Owner</dt><dd>{company.owner}</dd></div>
+                  <div><dt>GSTIN</dt><dd>{company.gst}</dd></div>
+                </dl>
                 <details>
-                  <summary>Privacy</summary>
+                  <summary>Privacy <ChevronDown /></summary>
                   <p>
-                    This catalogue saves your theme and selected items on this
+                    This catalogue saves your theme, gallery layout and selected items on this
                     device. Contact details stay in the form until you choose to
                     share them through WhatsApp, email or the clipboard. The
                     area map uses OpenStreetMap. Directions open in Google Maps.
@@ -597,7 +674,7 @@ export default function Catalogue() {
           back={back}
           choose={(f) => {
             setFinish(f);
-            detailUrl(index, f);
+            history.replaceState(history.state?.detail ? { detail: true } : null, "", detailUrl(index, f));
           }}
           add={() => add(label, sizes[size].name)}
           estimate={() => {

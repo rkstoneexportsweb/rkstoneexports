@@ -144,3 +144,10 @@
   background: white;
   transform-origin: left;
 }
+.factory-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.factory-track, .gesture .pan { transition: translate 200ms var(--glass-ease); }
+.factory-track[data-swiping], .gesture .pan[data-swiping] { transition: none; }

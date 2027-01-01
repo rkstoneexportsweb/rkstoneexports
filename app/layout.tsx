@@ -7,7 +7,10 @@ import "./interactions.css";
 import "./wide.css";
 import "./home.css";
 import "./glass.css";
+import "./projects.css";
+import "./sections.css";
 import "./lion-preloader.css";
+import "./loading.css";
 import "lenis/dist/lenis.css";
 
 const display = localFont({
@@ -45,7 +48,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(()=>{let theme;try{theme=localStorage.getItem('rk-theme')}catch{}document.documentElement.classList.toggle('dark',theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})()",
+              "(()=>{if(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4||navigator.connection?.saveData)document.documentElement.dataset.lite=1;let theme;try{theme=localStorage.getItem('rk-theme')}catch{}document.documentElement.classList.toggle('dark',theme?theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches)})()",
           }}
         />
       </head>

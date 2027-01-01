@@ -1,8 +1,12 @@
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useNearViewport } from "./near-viewport";
+import { useCarouselSwipe } from "./carousel-swipe";
+import { createPortal } from "react-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowUpRight,
+  Calculator,
+  X,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -14,7 +18,8 @@ import {
   ZoomOut,
   Maximize2,
 } from "lucide-react";
-import { stones, finishes, photo, type Finish } from "@/lib/catalogue";
+import { projectLabel, projects, type Project } from "@/lib/projects";
+import { stones, finishes, photo, isIllustration, type Finish } from "@/lib/catalogue";
 
 // Owner photos are square. The detail slides show two regions of the same finish.
 const samples = [
@@ -35,40 +40,43 @@ const reset = { x: 0, y: 0, zoom: 1 };
 function Gallery({
   index,
   finish: selected,
-  cycle = false,
+  photos,
+  initial = 0,
+  expand,
   onOpen,
   full = false,
   collapse,
 }: {
   index: number;
-  finish: Finish;
-  cycle?: boolean;
+  finish: Finish | Finish[];
+  photos?: Project[];
+  initial?: number;
+  expand?: (slide: number) => void;
   onOpen?: (el: HTMLElement, finish: Finish) => void;
   full?: boolean;
   collapse?: () => void;
 }) {
   const colour = stones[index].colour;
-  const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [slide, setSlide] = useState(initial);
+  const [missing, setMissing] = useState(false);
+  const [paused, setPaused] = useState(!!photos && full);
   const [visible, setVisible] = useState(false);
   const [position, setPosition] = useState(reset);
   const stage = useRef<HTMLDivElement>(null);
+  const showPhoto = useNearViewport(stage, !!onOpen && !full);
+  const pan = useRef<HTMLDivElement>(null);
   const points = useRef(new Map<number, Point>());
   const start = useRef<Point>({ x: 0, y: 0 });
   const moved = useRef(false);
   const progress = useRef<HTMLElement>(null);
   const clock = useRef<Animation | null>(null);
-  const views = cycle
-    ? stones[index].available.filter((f) => f !== "Tumbled").slice(0, 3)
-    : [selected];
-  const finish = cycle ? views[slide] ?? selected : selected;
-  const missing = finish === "Tumbled";
-  const labels = full ? samples.map((sample) => sample.label) : views;
+  const project = photos?.[slide];
+  const previews = Array.isArray(selected) ? selected : [selected];
+  const finish = project?.finish ?? previews[slide] ?? previews[0];
+  const labels = photos?.map(p => p.title) ?? (full ? samples.map(s => s.label) : previews);
   const count = labels.length;
   const multiple = !missing && count > 1;
-  useEffect(() => {
-    if (!full && !cycle) setSlide(0);
-  }, [full, cycle]);
+
   useEffect(() => {
     const el = stage.current;
     if (!el || !multiple) return;
@@ -109,9 +117,13 @@ function Gallery({
   useEffect(() => {
     const animation = clock.current;
     if (!animation) return;
+    if (paused || obscured || !visible) {
+      animation.pause();
+      return;
+    }
     const sync = () => {
-      const covered = !full && document.querySelector(".stone-view,dialog[open],.map-expanded");
-      if (paused || obscured || !visible || document.hidden || covered) animation.pause();
+      const covered = !full && document.querySelector(photos ? "dialog[open]" : ".stone-view,dialog[open],.map-expanded");
+      if (document.hidden || covered) animation.pause();
       else animation.play();
     };
     sync();
@@ -124,8 +136,16 @@ function Gallery({
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [slide, multiple, count, index, full, paused, obscured, visible]);
+  }, [slide, multiple, count, index, full, paused, obscured, visible, photos]);
+  const swipe = useCarouselSwipe(direction => manual(slide + direction), () => setPaused(true));
   function manual(n: number) {
+    if (pan.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      pan.current.getAnimations().forEach(animation => animation.cancel());
+      pan.current.animate(
+        [{ translate: (n > slide ? 32 : -32) + "px", opacity: .72 }, { translate: "0px", opacity: 1 }],
+        { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" },
+      );
+    }
     setPaused(true);
     setPosition(reset);
     setSlide((n + count) % count);
@@ -135,12 +155,23 @@ function Gallery({
     setPosition((p) => (p.zoom > 1 ? reset : { ...reset, zoom: 2.2 }));
   }
 
-  const label = colour + " limestone · " + finish;
+  function activate(source: HTMLElement) {
+    if (collapse) collapse();
+    else if (expand) {
+      setPaused(true);
+      expand(slide);
+    } else if (onOpen) onOpen(source, finish);
+    else zoom();
+  }
+
+  const label = project ? projectLabel(project) : colour + " limestone · " + finish;
   if (missing)
     return (
       <div className="no-photo">
         <span>{label}</span>
-        <small>Photo not yet available</small>
+        <small>Photo unavailable</small>
+        <button onClick={() => setMissing(false)}>Retry</button>
+        {(photos || onOpen) && count > 1 && <button onClick={() => { setMissing(false); manual(slide + 1); }}>Next photo</button>}
         {onOpen && (
           <button onClick={(e) => onOpen(e.currentTarget, finish)}>
             View details
@@ -151,17 +182,18 @@ function Gallery({
   return (
     <>
       <div
-        className={"gallery" + (full ? " immersive" : "")}
+        className={project ? "project-photos" : "gallery" + (full ? " immersive" : "")}
         ref={stage}
         aria-label={label}
         role="region"
         aria-roledescription={multiple ? "carousel" : undefined}
       >
+        {!project && isIllustration(finish) && !full && <small className="sample-tag">Illustration</small>}
         <div
           className="gesture"
           role="button"
           tabIndex={0}
-          aria-label={collapse ? "Collapse stone details" : onOpen ? "View " + label : "Zoom " + label}
+          aria-label={collapse ? "Collapse stone details" : expand ? "Enlarge " + label : onOpen ? "View " + label : "Zoom " + label}
           onKeyDown={(e) => {
             if (multiple && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
               manual(slide + (e.key === "ArrowRight" ? 1 : -1));
@@ -169,20 +201,21 @@ function Gallery({
             }
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (collapse) collapse();
-              else if (onOpen) onOpen(e.currentTarget, finish);
-              else zoom();
+              activate(e.currentTarget);
             }
           }}
           onPointerDown={(e) => {
+            if (e.button !== 0) return;
             const point = { x: e.clientX, y: e.clientY };
             if (!points.current.size) {
               start.current = point;
               moved.current = false;
+              if (multiple && !collapse && position.zoom === 1) swipe.start(e, pan.current);
             }
             points.current.set(e.pointerId, point);
             e.currentTarget.setPointerCapture(e.pointerId);
             if (points.current.size > 1) {
+              swipe.cancel();
               moved.current = true;
               setPaused(true);
             }
@@ -198,7 +231,8 @@ function Gallery({
               moved.current = true;
               setPaused(true);
             }
-            if (!full || collapse) return;
+            swipe.move(e);
+            if (!full || collapse || (all.size === 1 && position.zoom === 1)) return;
             const bounds = e.currentTarget.getBoundingClientRect();
             const [a, b] = [...all.values()];
             if (b) {
@@ -236,36 +270,24 @@ function Gallery({
               }));
             }
           }}
+          onLostPointerCapture={(e) => {
+            if (points.current.delete(e.pointerId)) swipe.cancel();
+          }}
           onPointerCancel={(e) => {
+            swipe.cancel();
             points.current.delete(e.pointerId);
             moved.current = true;
           }}
           onPointerUp={(e) => {
-            const multi = points.current.size > 1;
-            points.current.delete(e.pointerId);
-            if (multi) {
-              start.current = { x: NaN, y: NaN };
-              return;
-            }
-            const dx = e.clientX - start.current.x,
-              dy = e.clientY - start.current.y;
-            if (
-              multiple && position.zoom <= 1.01 &&
-              Math.abs(dx) > 35 &&
-              Math.abs(dx) > Math.abs(dy)
-            ) {
-              moved.current = true;
-              manual(slide + (dx < 0 ? 1 : -1));
-            }
+            if (!points.current.delete(e.pointerId)) return;
+            if (swipe.end(e)) moved.current = true;
           }}
           onClick={(e) => {
-            if (moved.current) return;
-            if (collapse) collapse();
-            else if (onOpen) onOpen(e.currentTarget, finish);
-            else zoom();
+            if (!moved.current) activate(e.currentTarget);
           }}
         >
           <div
+            ref={pan}
             className="pan"
             style={{
               transform:
@@ -279,19 +301,23 @@ function Gallery({
             }}
           >
             <div className="sample-frame">
-              <Image
+              {showPhoto && <Image
                 onLoad={(e) => e.currentTarget.classList.add("ready")}
-                src={photo(colour, finish)}
-                alt={full ? label + ", " + labels[slide] : label}
-                style={full ? { transform: samples[slide].transform } : undefined}
+                key={project?.src ?? finish}
+                loading={full ? "eager" : "lazy"}
+                onError={() => setMissing(true)}
+                src={project?.src ?? photo(colour, finish)}
+                alt={full && !project ? label + ", " + labels[slide] : label}
+                style={full && !project ? { transform: samples[slide].transform } : undefined}
                 width={600}
                 height={600}
                 draggable={false}
-              />
+              />}
             </div>
           </div>
         </div>
         <div className="slide-tools">
+          {expand && <button aria-label="Full screen project" onClick={() => { setPaused(true); expand(slide); }}><Maximize2 /></button>}
           {multiple && (
             <button
               aria-label={paused ? "Play carousel" : "Pause carousel"}
@@ -314,20 +340,20 @@ function Gallery({
         </div>
         {multiple && (
           <div className="slide-indicator" data-paused={paused}>
-            {full && (
+            {(full || project) && (
               <button aria-label="Previous photo" onClick={() => manual(slide - 1)}>
                 <ChevronLeft />
               </button>
             )}
-            <span aria-live={paused ? "polite" : "off"}>{labels[slide] ?? finish}</span>
+            <span aria-live={paused ? "polite" : "off"}>{project ? (slide + 1) + " / " + count : labels[slide] ?? finish}</span>
             <div aria-hidden="true">
               {labels.map((name, i) => (
-                <i key={name} className={i === slide ? "current" : ""}>
+                <i key={photos?.[i].src ?? name} className={i === slide ? "current" : ""}>
                   {i === slide && <b ref={progress} />}
                 </i>
               ))}
             </div>
-            {full && (
+            {(full || project) && (
               <button aria-label="Next photo" onClick={() => manual(slide + 1)}>
                 <ChevronRight />
               </button>
@@ -335,6 +361,12 @@ function Gallery({
           </div>
         )}
       </div>
+      {project && (
+        <div className="project-credit" aria-live={paused ? "polite" : "off"}>
+          <strong>{project.colour} limestone · {finish}</strong>
+          <small>{project.title}{project.illustrative && " · Illustration"}</small>
+        </div>
+      )}
       {onOpen && (
         <button
           className="card-name"
@@ -342,13 +374,8 @@ function Gallery({
         >
           <span>
             {colour} <span className="material">limestone</span>
-            <small>
-              {cycle
-                ? stones[index].available.length + " finishes"
-                : finish + " finish"}
-            </small>
+            <small>{count > 1 ? count + " finishes" : finish}</small>
           </span>
-          <ArrowUpRight />
         </button>
       )}
     </>
@@ -384,7 +411,11 @@ export function captureCards() {
         [{ opacity: 1 }, { opacity: 0, transform: "scale(.94)" }],
         { duration: 160, easing: "ease-in", fill: "both" },
       );
-      exit.onfinish = exit.oncancel = () => card.remove();
+      const fallback = window.setTimeout(() => card.remove(), 320);
+      exit.onfinish = exit.oncancel = () => {
+        clearTimeout(fallback);
+        card.remove();
+      };
     }
     remaining.forEach((card, i) => {
       const prev = before.get(card);
@@ -402,19 +433,19 @@ export function captureCards() {
 
 export function StoneCard({
   index,
-  filter,
+  finishes,
   open,
 }: {
   index: number;
-  filter: string;
+  finishes: Finish[];
   open: (i: number, f: Finish, el: HTMLElement) => void;
 }) {
   return (
     <article className="stone-card" data-stone={index}>
       <Gallery
+        key={finishes.join("|")}
         index={index}
-        finish={(filter || "Natural") as Finish}
-        cycle={!filter}
+        finish={finishes}
         onOpen={(source, f) => open(index, f, source)}
       />
     </article>
@@ -472,6 +503,13 @@ export function StoneView({
   }
   const backButton = useRef<HTMLButtonElement>(null);
   const product = stones[index];
+  const options = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = options.current;
+    const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && active) row.scrollLeft += active.getBoundingClientRect().left -
+      row.getBoundingClientRect().left - (row.clientWidth - active.offsetWidth) / 2;
+  }, [finish]);
   useEffect(() => {
     const last = document.activeElement as HTMLElement | null;
     backButton.current?.focus({ preventScroll: true });
@@ -487,7 +525,7 @@ export function StoneView({
       aria-label={product.colour + " limestone"}
       data-lenis-prevent
       onKeyDown={(e) => {
-        if (e.key === "Escape") back();
+        if (e.key === "Escape" && !document.querySelector("dialog[open]")) back();
       }}
     >
       <div className="stone-underlay" aria-hidden="true" />
@@ -579,7 +617,7 @@ export function StoneView({
           <span className="handle" />
           <div className="stone-heading">
             <div>
-              <small>{finish} finish · Tandur</small>
+              <small>{finish}{isIllustration(finish) ? " · Illustration" : " · Tandur"}</small>
               <h1>{product.colour} limestone</h1>
             </div>
             <button onClick={toggle} aria-label="Full screen photo">
@@ -587,7 +625,7 @@ export function StoneView({
             </button>
           </div>
         </div>
-        <div className="stone-options">
+        <div className="stone-options" ref={options}>
           {product.available.map((f) => (
             <button
               key={f}
@@ -618,6 +656,7 @@ export function StoneView({
           <button onClick={estimate}>
             Estimate quantity <ChevronRight />
           </button>
+          {mode === "info" && <StoneProjects key={finish} colour={product.colour} finish={finish} />}
         </div>
       </div>
       {mode === "photo" && (
@@ -625,6 +664,131 @@ export function StoneView({
           <ChevronUp /> Show details
         </button>
       )}
+    </section>
+  );
+}
+
+function ProjectViewer({ photos, initial, dismiss }: {
+  photos: Project[];
+  initial: number;
+  dismiss: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const first = photos[initial];
+
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => {
+      clearTimeout(closeTimer.current);
+      element.close();
+    };
+  }, []);
+
+  function close() {
+    const element = dialog.current!;
+    if (closeTimer.current !== undefined) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return dismiss();
+    element.setAttribute("data-closing", "");
+    element.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards",
+    });
+    // The compositor can be paused when a tab is in the background.
+    closeTimer.current = window.setTimeout(dismiss, 180);
+  }
+
+  return createPortal(
+    <dialog ref={dialog} className="project-viewer" aria-label="Project photographs"
+      data-lenis-prevent onCancel={e => { e.preventDefault(); close(); }}
+      onKeyDown={e => {
+        e.stopPropagation();
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          if (e.defaultPrevented) return;
+          e.preventDefault();
+          dialog.current?.querySelector<HTMLButtonElement>(
+            e.key === "ArrowLeft" ? '[aria-label="Previous photo"]' : '[aria-label="Next photo"]'
+          )?.click();
+        }
+      }}>
+      <button className="close glass-control" aria-label="Close project" onClick={close}><X /></button>
+      <Gallery index={stones.findIndex(s => s.colour === first.colour)}
+        finish={first.finish} photos={photos} initial={initial} full />
+    </dialog>, document.body,
+  );
+}
+
+function StoneProjects({ colour, finish }: { colour: string; finish: Finish }) {
+  const [active, setActive] = useState<number | null>(null);
+  const photos = projects.filter(p => p.colour === colour)
+    .sort((a, b) => Number(b.finish === finish) - Number(a.finish === finish));
+  return (
+    <section className="stone-projects">
+      <h2>{colour} limestone in use</h2>
+      {photos.length ? (
+        <>
+          {!photos.some(p => p.finish === finish) &&
+            <p>No projects in {finish} yet. Shown below in other finishes.</p>}
+          <Gallery index={photos[0].index} finish={finish} photos={photos} expand={setActive} />
+          {active !== null && <ProjectViewer photos={photos} initial={active} dismiss={() => setActive(null)} />}
+        </>
+      ) : <p>No project photos for this stone yet.</p>}
+    </section>
+  );
+}
+
+function ProjectImage({ project, expand }: { project: Project; expand: () => void }) {
+  const [failed, setFailed] = useState(false);
+  const cover = useRef<HTMLButtonElement>(null);
+  const showPhoto = useNearViewport(cover, true);
+  if (failed) return (
+    <div className="project-cover no-photo">
+      <span>Photo unavailable</span>
+      <button onClick={() => setFailed(false)}>Retry</button>
+    </div>
+  );
+  return (
+    <button ref={cover} className="project-cover" aria-label={"Enlarge " + projectLabel(project)} onClick={expand}>
+      {showPhoto && <Image src={project.src} width={412} height={412} alt={projectLabel(project)}
+        onLoad={e => e.currentTarget.classList.add("ready")} onError={() => setFailed(true)} />}
+      <span><Maximize2 /></span>
+    </button>
+  );
+}
+
+export function ProjectGallery({ open, estimate }: {
+  open: (index: number, finish: Finish, source: HTMLElement) => void;
+  estimate: (index: number, finish: Finish) => void;
+}) {
+  const [active, setActive] = useState<number | null>(null);
+  return (
+    <section className="phone-page project-page">
+      {!projects.length && <p>No project photos yet. <a href="#collection">Explore stones</a></p>}
+      <div className="project-grid" data-reveal="group">
+        {projects.map(({ src, colour, finish, title, index, illustrative }, i) => (
+          <article className="project-card glass-soft" key={src}>
+            <ProjectImage project={projects[i]} expand={() => setActive(i)} />
+            <div className="project-copy">
+              <h2>{colour} limestone</h2>
+              <p>{finish}</p>
+              <small>{title}{illustrative && " · Illustration"}</small>
+              <div className="project-actions">
+                <button className="glass-control" aria-label={"Open stone · " + colour + " limestone · " + finish}
+                  onClick={e => {
+                    const cover = e.currentTarget.closest("article")?.querySelector<HTMLElement>(".project-cover");
+                    open(index, finish, cover ?? e.currentTarget);
+                  }}>
+                  <span>Open<span className="stone-word"> stone</span></span>
+                </button>
+                <button aria-label={"Estimate " + colour + " limestone · " + finish} onClick={() => estimate(index, finish)}>
+                  <Calculator /><span>Estimate</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      {active !== null && <ProjectViewer photos={projects} initial={active} dismiss={() => setActive(null)} />}
     </section>
   );
 }

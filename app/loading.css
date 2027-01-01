@@ -1,0 +1,54 @@
+/* Keep the final media geometry, even on a cold cache. */
+:root {
+  --placeholder: linear-gradient(112deg, var(--surface-2) 16%,
+    color-mix(in srgb, var(--foreground) 8%, var(--surface-2)) 46%, var(--surface-2) 76%);
+}
+.page-skeleton, .quote-skeleton, .page-skeleton > div {
+  display: grid;
+  gap: 16px;
+}
+.page-skeleton { padding-block: 12vh; align-items: center; }
+.page-skeleton > i { aspect-ratio: 15/11; }
+.page-skeleton div i { height: 18px; }
+.page-skeleton div i:first-child { width: 75%; height: 72px; }
+.page-skeleton div i:last-child, .quote-skeleton i:last-child {
+  width: 55%; height: 48px; border-radius: 99px;
+}
+.quote-skeleton { padding-block: 24px; }
+.quote-skeleton i { height: 56px; }
+.quote-skeleton i:first-child { width: 60%; height: 24px; }
+.quote-skeleton i:nth-last-child(2) { height: 136px; }
+.page-skeleton i, .quote-skeleton i { border-radius: 16px; }
+@media (min-width: 768px) {
+  .page-skeleton { grid-template-columns: 1fr 1fr; gap: 48px; }
+}
+.page-skeleton i, .quote-skeleton i,
+img[data-media]:not(.ready,.failed),
+.project-cover:not(.no-photo):not(:has(.ready)), .sample-frame:not(:has(.ready)),
+.area-map:has(iframe:not(.ready)) {
+  background: var(--placeholder) 100% 0 / 230% 100%;
+}
+img[data-media]:not(.ready,.failed) { color: transparent; }
+.area-map iframe:not(.ready) { opacity: 0; pointer-events: none; }
+.area-map iframe { transition: opacity 240ms var(--glass-ease); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) :is(.page-skeleton i, .quote-skeleton i,
+    .project-cover:has(img:not(.ready)), .sample-frame:has(img:not(.ready)),
+    .area-map:has(iframe:not(.ready)), .factory-frame img[data-media]:not(.ready,.failed)) {
+    animation: skeleton-sweep 1.45s ease-in-out 180ms 4 alternate;
+  }
+}
+@keyframes skeleton-sweep { to { background-position: 0 0; } }
+
+/* Keep the glass highlights and motion without sampling a moving page. */
+html[data-lite] header.glass-live::before {
+  background-color: var(--background);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-lite] .edge-blur { display: none; }
+html[data-lite] #pl .frost {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-lite] .stone-card .sample-frame img { transition: opacity 160ms ease-out; }
