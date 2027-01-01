@@ -57,7 +57,9 @@ function Gallery({
   collapse?: () => void;
 }) {
   const colour = stones[index].colour;
-  const [slide, setSlide] = useState(initial);
+  // Keep neighbouring image keys stable across the last-to-first wrap.
+  const [cursor, setCursor] = useState(initial);
+  const [direction, setDirection] = useState(0);
   const [missing, setMissing] = useState(false);
   const [paused, setPaused] = useState(!!photos && full);
   const [visible, setVisible] = useState(false);
@@ -65,17 +67,55 @@ function Gallery({
   const stage = useRef<HTMLDivElement>(null);
   const showPhoto = useNearViewport(stage, !!onOpen && !full);
   const pan = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const points = useRef(new Map<number, Point>());
   const start = useRef<Point>({ x: 0, y: 0 });
   const moved = useRef(false);
   const progress = useRef<HTMLElement>(null);
   const clock = useRef<Animation | null>(null);
-  const project = photos?.[slide];
   const previews = Array.isArray(selected) ? selected : [selected];
-  const finish = project?.finish ?? previews[slide] ?? previews[0];
   const labels = photos?.map(p => p.title) ?? (full ? samples.map(s => s.label) : previews);
   const count = labels.length;
+  const slide = ((cursor % count) + count) % count;
+  const project = photos?.[slide];
+  const finish = project?.finish ?? previews[slide] ?? previews[0];
   const multiple = !missing && count > 1;
+  const cycleFinishes = !!onOpen && multiple;
+
+  // Move both photos on one track. Keep the old one in place until the new one decodes.
+  useLayoutEffect(() => {
+    const track = strip.current;
+    if (!direction || !track) return;
+    const next = track.querySelector<HTMLImageElement>(`[data-offset="${direction}"]`);
+    if (!next) return;
+    let cancelled = false;
+    let motion: Animation | undefined;
+    function commit() {
+      setCursor(current => current + direction);
+      setDirection(0);
+    }
+    next.decode().then(() => {
+      if (cancelled) return;
+      next.classList.add("ready");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return commit();
+      motion = track.animate(
+        [{ transform: "translateX(0)" }, { transform: `translateX(${-direction * 100}%)` }],
+        { duration: 600, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
+      );
+      motion.onfinish = commit;
+    }, () => {
+      if (cancelled) return;
+      setMissing(true);
+      commit();
+    });
+    return () => {
+      cancelled = true;
+      if (motion) {
+        motion.onfinish = null;
+        motion.cancel();
+      }
+    };
+  }, [direction, showPhoto]);
 
   useEffect(() => {
     const el = stage.current;
@@ -106,13 +146,16 @@ function Gallery({
     );
     animation.pause();
     clock.current = animation;
-    animation.onfinish = () => setSlide((s) => (s + 1) % count);
+    animation.onfinish = () => {
+      if (cycleFinishes) setDirection(1);
+      else setCursor(current => current + 1);
+    };
     return () => {
       animation.onfinish = null;
       animation.cancel();
       clock.current = null;
     };
-  }, [slide, multiple, count, full, index]);
+  }, [slide, multiple, count, full, index, cycleFinishes]);
 
   useEffect(() => {
     const animation = clock.current;
@@ -139,6 +182,12 @@ function Gallery({
   }, [slide, multiple, count, index, full, paused, obscured, visible, photos]);
   const swipe = useCarouselSwipe(direction => manual(slide + direction), () => setPaused(true));
   function manual(n: number) {
+    setPaused(true);
+    setPosition(reset);
+    if (cycleFinishes) {
+      setDirection(n - slide);
+      return;
+    }
     if (pan.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       pan.current.getAnimations().forEach(animation => animation.cancel());
       pan.current.animate(
@@ -146,9 +195,7 @@ function Gallery({
         { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" },
       );
     }
-    setPaused(true);
-    setPosition(reset);
-    setSlide((n + count) % count);
+    setCursor(n);
   }
   function zoom() {
     setPaused(true);
@@ -301,7 +348,29 @@ function Gallery({
             }}
           >
             <div className="sample-frame">
-              {showPhoto && <Image
+              {showPhoto && (cycleFinishes ? (
+                <div className="finish-track" ref={strip}>
+                  {[-1, 0, 1].map(offset => {
+                    const surface = previews[(slide + offset + count) % count];
+                    return (
+                      <Image
+                        key={cursor + offset}
+                        data-offset={offset}
+                        style={{ left: offset * 100 + "%" }}
+                        src={photo(colour, surface)}
+                        alt={offset === 0 ? label : ""}
+                        loading="eager"
+                        fetchPriority={offset === 0 ? "auto" : "low"}
+                        onLoad={e => e.currentTarget.classList.add("ready")}
+                        onError={offset === 0 ? () => setMissing(true) : undefined}
+                        width={600}
+                        height={600}
+                        draggable={false}
+                      />
+                    );
+                  })}
+                </div>
+              ) : <Image
                 onLoad={(e) => e.currentTarget.classList.add("ready")}
                 key={project?.src ?? finish}
                 loading={full ? "eager" : "lazy"}
@@ -312,7 +381,7 @@ function Gallery({
                 width={600}
                 height={600}
                 draggable={false}
-              />}
+              />)}
             </div>
           </div>
         </div>

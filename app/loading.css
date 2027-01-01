@@ -33,7 +33,7 @@ img[data-media]:not(.ready,.failed) { color: transparent; }
 .area-map iframe { transition: opacity 240ms var(--glass-ease); }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-lite]) :is(.page-skeleton i, .quote-skeleton i,
-    .project-cover:has(img:not(.ready)), .sample-frame:has(img:not(.ready)),
+    .project-cover:has(img:not(.ready)), .sample-frame:not(:has(.ready)),
     .area-map:has(iframe:not(.ready)), .factory-frame img[data-media]:not(.ready,.failed)) {
     animation: skeleton-sweep 1.45s ease-in-out 180ms 4 alternate;
   }
@@ -51,4 +51,5 @@ html[data-lite] #pl .frost {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html[data-lite] .stone-card .sample-frame img { transition: opacity 160ms ease-out; }
+html[data-lite] .stone-card .sample-frame > img { transition: opacity 160ms ease-out; }
+.stone-card .finish-track img { transition: none; }

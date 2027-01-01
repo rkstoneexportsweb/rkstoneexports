@@ -1,15 +1,18 @@
 import Image, { type ImageProps } from "next/image";
+import { useState } from "react";
 
 export function MediaImage(props: ImageProps) {
   return <Image {...props} key={String(props.src)} data-media=""
     onLoad={event => event.currentTarget.classList.add("ready")}
-    onError={event => event.currentTarget.classList.add("failed")} />;
+    onError={props.onError ?? (event => event.currentTarget.classList.add("failed"))} />;
 }
 
-export function Thumbnail({ src, ...props }: ImageProps & { src: string }) {
-  const url = process.env.NODE_ENV === "production" && src.startsWith("/stone/")
-    ? "/thumbs/" + src.slice(7) : src;
-  return <MediaImage {...props} src={url} />;
+export function Thumbnail({ src, ...props }: Omit<ImageProps, "src"> & { src: string }) {
+  const [failed, setFailed] = useState<string>();
+  if (process.env.NODE_ENV !== "production" || src === failed || !src.startsWith("/stone/")) {
+    return <MediaImage {...props} src={src} />;
+  }
+  return <MediaImage {...props} src={src.replace("/stone/", "/thumbs/")} onError={() => setFailed(src)} />;
 }
 
 export function QuoteSkeleton() {

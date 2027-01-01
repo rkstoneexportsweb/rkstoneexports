@@ -239,6 +239,14 @@ nav.dock [aria-current] {
   overflow: hidden;
   pointer-events: none;
 }
+.stone-card .sample-frame:has(.finish-track) {
+  /* The gesture viewport clips the strip, including while dragging. */
+  overflow: visible;
+}
+.finish-track {
+  position: absolute;
+  inset: 0;
+}
 .slide-tools,
 .return,
 .show-details,

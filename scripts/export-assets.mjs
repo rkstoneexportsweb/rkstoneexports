@@ -1,14 +1,5 @@
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import sharp from "sharp";
-
-// Only small controls use these. The product viewer always uses the original.
-await mkdir("out/thumbs", { recursive: true });
-for (const file of await readdir("out/stone")) {
-  if (!/-(grey|green|chocolate|yellow|black)\.webp$/.test(file)) continue;
-  await sharp("out/stone/" + file).resize(192, 192, { withoutEnlargement: true })
-    .webp({ quality: 80 }).toFile("out/thumbs/" + file);
-}
 
 const assets = {};
 for (const dir of ["stone", "projects", "thumbs", "_next/static"]) {
