@@ -1,0 +1,521 @@
+.phone-pages,
+.grab,
+nav.dock {
+  display: none;
+}
+
+.counter {
+  --ink: #141412;
+  --ivory: #f4f0e8;
+  --honey: #d6ad60;
+  position: relative;
+}
+.count-pill,
+.tray {
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
+  color: var(--ivory);
+  border: 1px solid #ffffff20;
+  box-shadow: 0 8px 32px #0004;
+}
+.count-pill {
+  border-radius: 40px;
+  padding: 0 12px;
+  min-height: 44px;
+  gap: 8px;
+  min-width: 56px;
+}
+.count-pill > svg {
+  color: var(--honey);
+}
+.tray {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(352px, 100vw - 32px);
+  padding: 16px;
+  border-radius: 24px;
+  z-index: 2;
+  transform-origin: top right;
+  background: var(--ink);
+}
+.tray h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.tray-items {
+  max-height: 48dvh;
+  overflow: auto;
+  margin: 8px 0 16px;
+}
+.tray-items > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.tray-items img {
+  width: 48px;
+  border-radius: 12px;
+}
+.tray-items small,
+.tray-items p {
+  color: var(--ivory);
+  opacity: 0.8;
+}
+.tray-items button {
+  margin-left: auto;
+}
+
+.samples {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+}
+.samples button {
+  display: flex;
+  align-items: end;
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  max-width: 96px;
+}
+.samples img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.samples span {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(transparent, #000c);
+  padding: 24px 0 8px;
+  font-size: clamp(8px, 2.45vw, 12px);
+  line-height: 1;
+  color: white;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.chip-row {
+  display: flex;
+  gap: 8px;
+  margin: 8px -16px;
+  padding: 4px 16px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.chip-row button {
+  min-height: 44px;
+  flex: none;
+  padding-inline: 16px;
+  font-size: 13px;
+}
+.chip-row img {
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+}
+.chip-row [aria-pressed="true"] {
+  color: var(--background);
+  background: var(--foreground);
+}
+.surface {
+  margin-bottom: 12px;
+  padding: 0 16px;
+}
+/* Press feedback belongs to the chevron, not to the full-width label. */
+.surface > button,
+.surface > button:active {
+  scale: 1;
+  transform: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  justify-content: space-between;
+  font-size: 18px;
+  min-height: 60px;
+}
+.surface > button svg {
+  transition: rotate 360ms cubic-bezier(.22,.75,.22,1), scale 180ms ease-out;
+}
+.surface > button:active svg {
+  scale: .85;
+}
+.surface [aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.finish-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 360ms cubic-bezier(.3,0,.2,1), opacity 200ms;
+}
+.finish-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.finish-panel[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 400ms cubic-bezier(.3,0,.2,1), opacity 240ms 60ms;
+}
+.surface .samples {
+  margin: 16px 0;
+}
+.phone-page .special {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.flying-stone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  border-radius: 16px;
+  z-index: 50;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header: 72px;
+    --dock-height: calc(96px + env(safe-area-inset-bottom));
+    --ink: #141412;
+    --ivory: #f4f0e8;
+    --honey: #d6ad60;
+  }
+  body {
+    padding-bottom: var(--dock-height);
+  }
+  html {
+    scroll-padding-bottom: var(--dock-height);
+  }
+  header.glass-live {
+    border: none !important;
+    padding-top: env(safe-area-inset-top);
+  }
+  .wide-only,
+  .collection-page .outdoor,
+  header .quote-trigger,
+  header .mobile,
+  header #links,
+  main > #home,
+  main > #collection,
+  main > #finishes,
+  main:not([data-view="planner"]) > #planner {
+    display: none;
+  }
+  header .actions {
+    gap: 4px;
+  }
+  :is(header, footer) .brand {
+    gap: 8px;
+    font-size: 21px;
+    letter-spacing: -.035em;
+    line-height: 24px;
+  }
+  :is(header, footer) .lion { width: 40px; }
+  :is(header, footer) .brand-name {
+    display: block;
+    font: 650 9px/16px var(--sans);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .dock {
+    background: color-mix(in srgb, var(--ink) 92%, transparent);
+    color: var(--ivory);
+  }
+  nav.dock {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    margin: auto;
+    z-index: 19;
+    padding: 8px;
+    width: min(480px, 100% - 24px);
+    border-radius: 36px;
+  }
+  .dock > span {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: calc((100% - 16px) / 5);
+    background: linear-gradient(120deg, #e5c47e, #c69a50);
+    border-radius: 28px;
+    transition: transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  .dock button {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 52px;
+    position: relative;
+    font: 600 11px/16px var(--sans);
+    color: #d3cfc6;
+    border-radius: 28px;
+    min-width: 0;
+  }
+  .dock [aria-current] {
+    color: var(--ink);
+  }
+  .phone-pages {
+    display: block;
+  }
+  .phone-page[hidden] {
+    display: none;
+  }
+  .phone-page,
+  #planner {
+    width: min(560px, 100% - 32px);
+    margin: auto;
+    padding: 8px 0 0;
+  }
+  .phone-page section + section {
+    margin-top: 48px;
+  }
+  .phone-page h2,
+  #planner h2 {
+    font-size: 32px;
+    line-height: 1.1;
+    margin: 0 0 16px;
+  }
+  .phone-page .kicker,
+  #planner .eyebrow {
+    font: 600 11px/16px var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+    margin: 0 0 4px;
+  }
+  .phone-page section > .primary {
+    border-radius: 32px;
+    padding: 8px 24px;
+    min-height: 48px;
+    font-weight: 600;
+  }
+  .tray .primary {
+    background: linear-gradient(115deg, #e5c47e, #c69a50);
+    color: var(--ink);
+  }
+  .spec-grid,
+  .sample-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .spec-grid > div,
+  .sample-grid button,
+  .surface,
+  .chip-row button {
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .spec-grid > div {
+    padding: 16px;
+  }
+  .spec-grid strong {
+    font: 500 clamp(20px, 6vw, 32px)/1.15 var(--serif);
+  }
+  .spec-grid p,
+  .surface p {
+    font-size: 14px;
+    line-height: 22px;
+    margin-top: 8px;
+  }
+  .phone-page section > p + .primary {
+    margin-top: 16px;
+  }
+  .sample-grid {
+    margin-top: 16px;
+  }
+  .sample-grid button {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: flex-start;
+    gap: 0;
+    overflow: hidden;
+    text-align: left;
+    padding-bottom: 16px;
+  }
+  .sample-grid img,
+  .sample-grid button > span {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .sample-grid strong {
+    font: 500 18px/22px var(--serif);
+    padding: 12px 12px 4px;
+  }
+  .sample-grid small {
+    padding: 0 12px;
+  }
+  #planner {
+    gap: 16px;
+  }
+  #planner > div > p:not(.eyebrow) {
+    display: none;
+  }
+  #planner .eyebrow:before {
+    display: none;
+  }
+  #planner .planner,
+  .phone-quote .line-item {
+    padding: 16px;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .phone-quote h2 {
+    margin-bottom: 0;
+  }
+  .phone-quote .pair {
+    grid-template-columns: 1fr;
+  }
+  .phone-quote .actions {
+    justify-content: space-between;
+  }
+  .phone-quote .actions button {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+  .phone-quote .primary,
+  #planner .primary {
+    border-radius: 32px;
+  }
+  #contact {
+    margin-top: 48px;
+  }
+  #contact .block {
+    padding: 24px 0;
+  }
+  #contact .block > .row:first-child {
+    display: none;
+  }
+  #contact .contacts {
+    margin: 0 0 16px;
+    padding: 0 0 16px;
+    border-top: none;
+    gap: 4px;
+    grid-template-columns: 1fr;
+  }
+  dialog[aria-labelledby="stone-title"] {
+    border-radius: 28px 28px 0 0;
+    width: min(560px, 100%);
+    margin: auto auto 0;
+    max-height: 94dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .grab {
+    display: flex;
+    width: 60%;
+    position: absolute;
+    left: 20%;
+    top: 0;
+    z-index: 2;
+    touch-action: none;
+    cursor: grab;
+  }
+  .grab span {
+    width: 48px;
+    height: 5px;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 1px 6px #0005;
+  }
+  .texture {
+    height: min(36dvh, 100vw);
+    aspect-ratio: auto;
+  }
+  .info {
+    gap: 12px;
+    padding: 20px;
+  }
+  .info .primary,
+  .info .button,
+  .options button {
+    border-radius: 32px;
+  }
+  .info h2 {
+    margin-top: 0;
+  }
+  .options button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .texture .missing {
+    font-size: 26px;
+  }
+}
+@media (max-width: 359px) {
+  .samples {
+    gap: 4px;
+  }
+  .samples span {
+    font-size: 8px;
+  }
+  .dock button {
+    font-size: 10px;
+  }
+  .spec-grid > div {
+    padding: 12px;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .phone-page,
+  #planner,
+  .texture img,
+  .phone-quote .line-item {
+    animation: phone-in 0.46s cubic-bezier(0.2, 1, 0.35, 1);
+  }
+  .dock [aria-current] svg,
+  #planner output {
+    animation: pop 0.4s ease-out;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .dock > span {
+    display: none;
+  }
+  .dock [aria-current] {
+    background: var(--honey);
+  }
+}
+@keyframes tray-in {
+  from {
+    transform: scale(0.3, 0.18);
+    opacity: 0;
+  }
+}
+@keyframes phone-in {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.18);
+  }
+}

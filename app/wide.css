@@ -1,0 +1,319 @@
+/* Keep the form fields in their existing mobile flow. */
+.quote-fields,
+.quote-review {
+  display: contents;
+}
+
+/* Tablet, laptop and desktop share one set of views. */
+@media (min-width: 768px) {
+  :root {
+    --ink: #141412;
+    --page-pad: clamp(40px, 5vw, 72px);
+  }
+  html {
+    scrollbar-gutter: stable;
+  }
+  #links a {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  #links a[aria-current] {
+    color: var(--gold-text);
+  }
+  #links a[aria-current]::after {
+    transform: scaleX(1);
+  }
+  header .actions {
+    gap: 12px;
+  }
+  header .actions .mobile {
+    order: -1;
+  }
+  header .quote-trigger {
+    border-radius: 24px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  header .quote-trigger[aria-current] {
+    box-shadow: var(--rim), 0 0 0 3px var(--background), 0 0 0 4px var(--primary);
+  }
+  header .counter {
+    z-index: 1;
+  }
+  header .tray {
+    color: var(--ivory);
+  }
+  header .tray .primary {
+    color: var(--ink);
+    background: linear-gradient(115deg, #e5c47e, #c69a50);
+  }
+  header .tray :is(button, small, p):not(.primary) {
+    color: var(--ivory);
+  }
+  header .tray .undo {
+    color: var(--honey);
+  }
+  header .tray .row button:hover,
+  header .tray-items button:hover {
+    background: #ffffff20;
+  }
+  .phone-pages {
+    display: block;
+  }
+  .phone-home,
+  .phone-page[hidden],
+  #planner[hidden] {
+    display: none;
+  }
+  main {
+    min-height: calc(100svh - var(--header) - 156px);
+  }
+  .phone-page,
+  #planner,
+  .contact-page {
+    width: min(1200px, 100% - 2 * var(--gutter));
+    margin: auto;
+    padding-block: var(--page-pad);
+  }
+  .phone-page .kicker {
+    font-size: 12px;
+  }
+  .phone-page h2,
+  .contact-page h2 {
+    margin-bottom: 24px;
+  }
+  .business {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--gutter);
+    padding-block: var(--page-pad);
+  }
+  .business > .services {
+    margin: 0;
+  }
+  .intro .lead {
+    max-width: min(40ch, 100% - 40px);
+  }
+  .intro .button {
+    border-radius: 999px;
+  }
+  .intro .glass-control {
+    background: var(--primary);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .art {
+    margin-right: 0;
+  }
+  .chip-row {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 4px 0;
+    padding-inline: 0;
+  }
+  .chip-row button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .chip-row button[aria-pressed="true"] {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+  .collection-page .stone-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-block: 28px 20px;
+  }
+  .stone-card,
+  .collection-page .outdoor {
+    border-radius: 24px;
+  }
+  .collection-page .outdoor {
+    aspect-ratio: auto;
+    gap: 12px;
+    padding: clamp(16px, 2.5vw, 32px);
+    background: linear-gradient(135deg, var(--card), var(--surface-2));
+  }
+  .collection-page .outdoor h3 {
+    font-size: clamp(24px, 2.5vw, 36px);
+  }
+  :is(.stone-card, .return-caption) .card-name {
+    padding: 20px;
+  }
+  :is(.stone-card, .return-caption) .slide-indicator {
+    font-size: 14px;
+    padding: 48px 16px 16px;
+  }
+  .finishes-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: var(--gutter);
+  }
+  .surface {
+    background-color: var(--card);
+    border-radius: 24px;
+    padding-inline: 20px;
+  }
+  .surface > button {
+    min-height: 68px;
+    font-size: 20px;
+  }
+  .surface .samples {
+    margin: 20px 0 8px;
+    gap: 12px;
+  }
+  .samples button {
+    max-width: 120px;
+  }
+  .finish-panel .plain {
+    margin-bottom: 12px;
+  }
+  .finishes-page .special {
+    margin-top: 4px;
+  }
+  .finishes-page .special:first-of-type {
+    margin-top: 16px;
+  }
+  #planner,
+  .contact-page {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--gutter);
+    align-items: start;
+  }
+  .planner,
+  .quote-fields,
+  .quote-review {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--rim);
+    padding: clamp(20px, 2.5vw, 32px);
+  }
+  .phone-quote form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap);
+  }
+  .phone-quote h2 {
+    margin: 8px 0 0;
+  }
+  .phone-quote .progress-line {
+    align-self: center;
+  }
+  .quote-fields,
+  .quote-review {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .quote-fields .line-item {
+    padding: 0 0 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--card);
+  }
+  .quote-fields .swipe-row {
+    border-radius: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .quote-review .actions button {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+  }
+  .quote-review .preview {
+    margin-top: 12px;
+    border-radius: 12px;
+  }
+  .contact-page > div > a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--gold-text);
+    overflow-wrap: anywhere;
+  }
+  .contact-page .primary {
+    margin-top: 24px;
+  }
+  .contact-page .visit h3 ~ a {
+    display: none;
+  }
+  .site-footer .block {
+    padding-block: 48px 32px;
+  }
+  .site-footer .contacts {
+    margin-block: 0 28px;
+    padding-block: 12px;
+    border-top: 0;
+  }
+  .site-footer .brand {
+    font-size: 24px;
+  }
+  main[data-view="contact"] + .site-footer .contacts {
+    display: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  header .brand {
+    font-size: 21px;
+  }
+  #links:not(.visible) {
+    gap: 20px;
+  }
+  .cart-receipt {
+    width: 296px;
+  }
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  .intro .actions {
+    gap: 12px;
+  }
+  .intro .glass-control {
+    padding-inline: 12px;
+  }
+  .phone-quote form,
+  .collection-page .stone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .phone-quote .pair {
+    grid-template-columns: 1fr;
+  }
+  .finishes-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contacts {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .collection-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: clamp(32px, 4vw, 56px);
+  }
+  .collection-page > * {
+    grid-column: 1 / -1;
+  }
+  .collection-page > .kicker {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+  .collection-page h2 {
+    grid-area: 2 / 1;
+    align-self: start;
+    margin-bottom: 0;
+  }
+  .collection-page .chip-row {
+    grid-column: 2;
+    justify-content: flex-end;
+    margin: 0;
+  }
+}

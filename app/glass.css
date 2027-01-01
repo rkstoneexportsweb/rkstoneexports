@@ -1,0 +1,409 @@
+/* All glass sits over the same Warm Ivory or Obsidian canvas. */
+:root {
+  --glass: color-mix(in srgb, var(--card) 76%, transparent);
+  --glass-raised: color-mix(in srgb, var(--popover) 91%, transparent);
+  --glass-field: color-mix(in srgb, var(--card) 68%, transparent);
+  --glass-edge: var(--border);
+  --glass-line: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --glass-shine: #ffffffbf;
+  --glass-sheen: linear-gradient(135deg, #ffffff70, #ffffff06 42%, #ffffff2b 100%);
+  --glass-shadow: inset 0 1px 1px var(--glass-shine), inset 0 -1px 1px #3025150b,
+    0 2px 4px #3529190a, 0 12px 32px #3529190c;
+  --glass-ease: cubic-bezier(.2,.8,.24,1);
+}
+.dark {
+  --glass-field: color-mix(in srgb, var(--background) 52%, transparent);
+  --glass-shine: #ffffff20;
+  --glass-sheen: linear-gradient(135deg, #ffffff0d, #ffffff02 42%, #ffffff06 100%);
+  --glass-shadow: inset 0 1px 1px var(--glass-shine), inset 0 -1px 1px #0002,
+    0 2px 4px #0001, 0 12px 32px #0002;
+}
+main {
+  display: flow-root;
+  background: var(--background);
+}
+/* Filter the header backing independently so its menus can frost the page below. */
+header.glass-live {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+header.glass-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-sheen), color-mix(in srgb, var(--background) 76%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 1px 0 #81778c16, 0 6px 24px #45334109;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* The track and thumb have their own neutral palette in both appearances. */
+button.theme {
+  position: relative;
+  flex: none;
+  width: 68px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  view-transition-name: theme-switch;
+  scale: 1;
+}
+@media (max-width: 359px) {
+  :is(header, footer) .brand-name { letter-spacing: .1em; }
+}
+.theme-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  width: 100%;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid #ffffff85;
+  border-radius: inherit;
+  background: linear-gradient(165deg, #ffffff32, transparent 55%, #ffffff1f), #38383bdd;
+  box-shadow: inset 0 2px 5px #0005, inset 0 -1px 1px #ffffff4a, 0 2px 5px #15151a1a;
+}
+.theme-track::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #ffffffc9;
+  background: radial-gradient(ellipse at 35% 5%, white, #f2f2f3 48%, #c5c5c8 100%);
+  box-shadow: inset 0 1px 2px white, inset 0 -1px 2px #25252533, 0 1px 3px #0004, 0 3px 8px #0002;
+  transition: transform 420ms cubic-bezier(.2,1.25,.34,1), scale 180ms ease-out;
+}
+.dark .theme-track::before {
+  transform: translateX(30px);
+}
+.theme:active .theme-track::before {
+  scale: 1.08 .93;
+}
+.theme-track svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+  color: #f1f1f2;
+  transition: color 90ms 26ms, rotate 380ms var(--glass-ease), scale 320ms var(--glass-ease);
+}
+html:not(.dark) .theme .sun,
+.dark .theme .moon {
+  color: #1a1a1b;
+  scale: 1.08;
+}
+.dark .theme .sun { rotate: 60deg; }
+html:not(.dark) .theme .moon { rotate: -25deg; }
+::view-transition-group(theme-switch),
+::view-transition-new(theme-switch) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(theme-switch) { display: none; }
+
+/* The dock stays in its own fixed layer. Move only the lens and the icons. */
+@media (max-width: 767px) {
+  nav.dock {
+    border-color: #ffffff52;
+    background:
+      linear-gradient(168deg, #ffffff1f, transparent 45%, #ffffff05 68%, #ffffff16),
+      #24231fcb;
+    -webkit-backdrop-filter: blur(14px) saturate(118%);
+    backdrop-filter: blur(14px) saturate(118%);
+    box-shadow: inset 0 1px 0 #ffffff61, inset 0 -1px 2px #13151840,
+      0 2px 5px #27222b1a, 0 12px 32px #24202b24;
+    clip-path: none;
+  }
+  .dark nav.dock {
+    background-color: #1d1c19d9;
+    border-color: #ffffff40;
+  }
+  nav.dock > span {
+    border: 1px solid #fff7dc94;
+    border-radius: 999px;
+    background: linear-gradient(154deg, #ffffff85, transparent 48%, #ffffff30),
+      linear-gradient(120deg, #ecd6ae, #d9b67d);
+    box-shadow: inset 0 1px 1px #fffc, inset 0 -1px 2px #906b3d44,
+      0 2px 4px #14171b22, 0 4px 12px #1313171f;
+    transition: transform 400ms cubic-bezier(.22,.84,.25,1);
+  }
+  nav.dock button {
+    text-shadow: 0 1px 3px #14141a64;
+  }
+  nav.dock button[aria-current] {
+    color: #221f1b;
+    text-shadow: none;
+  }
+  nav.dock button svg { transition: scale 320ms cubic-bezier(.2,1.45,.32,1); }
+  nav.dock button:active svg { scale: .84; transition-duration: 90ms; }
+}
+
+/* Keep the hero on the page canvas and reserve gold for emphasis. */
+.mobile-hero {
+  box-shadow: 0 4px 16px #35291908;
+}
+.mobile-hero .catalogue-download {
+  color: var(--gold-text);
+}
+.mobile-hero .catalogue-download small {
+  color: var(--muted-foreground);
+}
+.art .stone-stack,
+.mobile-hero .stone-stack {
+  filter: drop-shadow(-8px 14px 12px #18140e38);
+}
+.hero-tools {
+  background: var(--glass-sheen), var(--glass);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  color: var(--foreground);
+}
+.facts {
+  background: var(--glass-sheen), var(--glass);
+  border-block-color: var(--glass-edge);
+}
+.services > div > svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-sheen), var(--glass);
+  color: var(--gold-text);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Cards, floating sheets and form controls share one rim and light direction. */
+.spec-grid > div,
+.surface,
+.phone-page .special,
+.stone-card,
+.collection-page .outdoor,
+#planner .planner,
+.quote-fields,
+.quote-review,
+.map-toolbar {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-sheen), var(--glass);
+  box-shadow: var(--glass-shadow);
+}
+.phone-page .special {
+  border-radius: 20px;
+  margin-top: 8px;
+  padding: 12px 16px;
+}
+.stone-card .gallery {
+  background-color: var(--surface-2);
+}
+:is(.stone-card, .return-caption) .card-name {
+  color: var(--foreground);
+}
+/* The action behind a swipeable item must stay concealed at rest. */
+.phone-quote .swipe-row {
+  border-radius: 20px;
+  border: none;
+}
+.phone-quote .line-item {
+  padding: 16px;
+  border: 1px solid var(--glass-edge);
+  border-radius: inherit;
+  background: var(--glass-sheen), var(--card);
+  box-shadow: inset 0 1px 1px var(--glass-shine);
+}
+.swipe-row .hold-remove {
+  inset: 2px 2px 2px auto;
+  width: 100px;
+  border-radius: 18px;
+}
+.quote-review .preview,
+.preview {
+  border-radius: 16px;
+  background: var(--glass-field);
+  border: 1px solid var(--glass-line);
+  color: var(--foreground);
+}
+.stone-view:is(.peek,.info) .stone-panel,
+.dark .stone-view:is(.peek,.info) .stone-panel,
+.expand-map,
+.selection-tool,
+.choice-options {
+  background: var(--glass-sheen), var(--glass-raised);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(128%);
+  backdrop-filter: blur(20px) saturate(128%);
+}
+.selection-tool, .selection-tool:hover { color: var(--foreground); }
+.expand-map, .selection-tool { border: 1px solid var(--glass-edge); }
+.choice-field button,
+.stone-view .choice-field button,
+.quote-fields :is(input, textarea),
+#planner input {
+  border: 1px solid color-mix(in srgb, var(--foreground) 46%, transparent);
+  background: var(--glass-field);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 2px #2420380b, 0 1px 0 var(--glass-shine);
+  transition: border-color 200ms, box-shadow 220ms, background-color 220ms;
+}
+.choice-field button[aria-expanded="true"],
+:is(.quote-fields, #planner) :is(input, textarea):focus {
+  border-color: var(--ring);
+  background-color: var(--card);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.quote-fields input[aria-invalid="true"] { border-color: var(--destructive); }
+:is(.quote-fields, #planner) :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.choice-field svg { transition: rotate 300ms var(--glass-ease); }
+.choice-options {
+  transition: opacity 240ms ease-out, transform 280ms var(--glass-ease);
+}
+.choice-options[aria-hidden="true"] {
+  transform: scale(.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-in, transform 170ms ease-in;
+}
+@starting-style {
+  .choice-options {
+    opacity: 0;
+    transform: scale(.96);
+  }
+}
+.choice-options [role="option"] {
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+.chip-row button,
+.stone-options button,
+.stone-heading button,
+.stone-view .spec-toggle,
+.phone-quote .actions button {
+  border: 1px solid var(--glass-line);
+  background: var(--glass-sheen), var(--glass);
+  box-shadow: inset 0 1px 1px var(--glass-shine), 0 2px 4px #2c223508;
+}
+:is(.chip-row, .stone-options) button[aria-pressed="true"] {
+  color: var(--background);
+  border-color: transparent;
+  background: var(--foreground);
+  box-shadow: inset 0 1px 0 #ffffff47, 0 2px 6px #3128381f;
+}
+.primary,
+.intro .glass-control,
+.hero-tools button.primary,
+header .tray .primary {
+  color: var(--primary-foreground);
+  border: 1px solid #fff2cd75;
+  background: linear-gradient(162deg, #ffffff47, transparent 50%, #fff2df12),
+    var(--primary);
+  box-shadow: inset 0 1px 0 #fff8, inset 0 -1px 1px #8c5c2626, 0 2px 4px #51330812, 0 6px 16px #6d481019;
+}
+.primary:hover, .primary:focus-visible, .intro .glass-control:hover {
+  color: var(--primary-foreground);
+  background-color: var(--primary-hover);
+}
+header .count-pill,
+.tray,
+.cart-receipt,
+.factory-controls button,
+.immersive .slide-indicator :is(button, span, div),
+.stone-view :is(.return, .show-details, .slide-tools button) {
+  border: 1px solid #ffffff42;
+  background: linear-gradient(150deg, #ffffff20, transparent 50%, #ffffff09), #1d1c19d9;
+  box-shadow: inset 0 1px 1px #ffffff40, 0 2px 5px #211d2a14, 0 8px 20px #211d2a12;
+}
+.tray, .cart-receipt {
+  background-color: #1d1c19de;
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  #links {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    gap: 0;
+    padding: 16px var(--gutter);
+    background: var(--glass-sheen), var(--glass-raised);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(128%);
+    backdrop-filter: blur(20px) saturate(128%);
+    border-radius: 0 0 24px 24px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 160ms ease-in, transform 180ms ease-in, visibility 0s 180ms;
+  }
+  #links.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 240ms, transform 320ms var(--glass-ease);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    interpolate-size: allow-keywords;
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 240ms ease-in, opacity 160ms, content-visibility 240ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition: block-size 340ms var(--glass-ease), opacity 240ms 40ms, content-visibility 340ms allow-discrete;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.stone-card, .surface, .spec-grid > div, .primary, .intro .glass-control) {
+    transition: scale 260ms var(--glass-ease), translate 200ms ease-out, box-shadow 260ms, border-color 220ms;
+  }
+  :is(.stone-card, .surface, .spec-grid > div, .primary, .intro .glass-control):hover {
+    box-shadow: inset 0 1px 2px var(--glass-shine), 0 3px 6px #35203a10, 0 14px 32px #482d4e1d;
+  }
+}
+
+/* A solid backing keeps labels readable when the page can't be blurred. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --glass-raised: var(--popover); }
+  header.glass-live::before { background-color: var(--background); }
+  .tray, .cart-receipt { background-color: #1d1c19; }
+  nav.dock, .dark nav.dock { background-color: #282722; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, .dark {
+    --glass: var(--card);
+    --glass-raised: var(--popover);
+    --glass-field: var(--background);
+  }
+  .edge-blur { display: none; }
+  header.glass-live::before { background-color: var(--background); }
+  .theme-track { background-color: #45454a; }
+  nav.dock, .dark nav.dock,
+  header .count-pill, .tray, .cart-receipt,
+  .factory-controls button,
+  .immersive .slide-indicator :is(button, span, div),
+  .stone-view :is(.return, .show-details, .slide-tools button) {
+    background-color: #282722;
+  }
+  *, *::before, *::after, dialog::backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

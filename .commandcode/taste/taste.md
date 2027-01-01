@@ -1,0 +1,1 @@
+- Wants API keys and credentials stored in a project env file (e.g. `.env.local`) rather than only referenced via `process.env` with keys left for them to configure later; expects the assistant to create and populate the env file with the keys. Confidence: 0.9
